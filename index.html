@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Slop Watch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8e4d8;--pn:#f7f5ee;--bd:#8a8574;--tx:#222;--mu:#666;--ac:#2a5db0;--hd:#d9d4c2;--bar:#cfc9b6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d21;--pn:#25282d;--bd:#4a4f57;--tx:#ddd;--mu:#99a;--ac:#6aa0ff;--hd:#2f333a;--bar:#3a3f47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1d21;--pn:#25282d;--bd:#4a4f57;--tx:#ddd;--mu:#99a;--ac:#6aa0ff;--hd:#2f333a;--bar:#3a3f47;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:12px/1.4 Verdana,Tahoma,sans-serif}
+#top{display:flex;flex-direction:column;gap:4px;background:var(--hd);border-bottom:2px solid var(--bd);padding:6px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+#top .tr{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}#top b{font-size:13px;color:var(--ac)}#top .s{white-space:nowrap}#top i{font-style:normal;color:var(--mu)}
+button,select{font:inherit;background:var(--pn);color:var(--tx);border:1px solid var(--bd);padding:3px 8px;cursor:pointer;border-radius:2px}
+select{max-width:100%;padding:2px;margin:3px 0}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;cursor:default}
+#main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1.2fr);gap:10px;padding:10px;max-width:1100px;margin:auto}
+@media(max-width:700px){#main{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--bd);margin-bottom:10px}.pn>h3{margin:0;padding:4px 8px;background:var(--hd);border-bottom:1px solid var(--bd);font-size:12px}.pb{padding:8px}
+.bar{height:12px;background:var(--bar);border:1px solid var(--bd);position:relative;overflow:hidden}.bar>div{height:100%;background:var(--ac);width:0}
+.hb{height:16px}.tp{min-height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk{position:absolute;top:0;bottom:0;width:1px;background:var(--bd)}
+.tc{margin-bottom:8px;padding:6px;border:1px dashed var(--bd)}.tc .r,.hr{display:flex;justify-content:space-between;gap:6px;margin:4px 0;flex-wrap:wrap}
+.u{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:4px}.u small,li small,.rl small{color:var(--mu)}
+ul{margin:0;padding:0;list-style:none}.row{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dotted var(--bd)}.row.d{opacity:.6}.rl{flex:1;padding-right:10px}.rb{min-width:95px;white-space:nowrap;text-align:center}
+#bf{margin-top:6px;padding:5px;border:1px solid var(--bd);font-size:11px}#bf div{margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post{display:flex;border-bottom:1px solid var(--bd)}.av{width:84px;flex:none;padding:6px;background:var(--hd);font-size:11px;border-right:1px solid var(--bd)}.av b{display:block;word-break:break-all}.bd{padding:6px 8px;flex:1}.bd small{color:var(--mu);display:block;margin-bottom:3px}
+.ban{display:none;background:#e0a800;color:#111;font-weight:bold;text-align:center;padding:8px;margin-bottom:10px;border:2px solid #8a6a00}
+
+#mtab,#tick,#logp,#fnew{display:none}
+#n5s{white-space:pre-line}
+#top b{font-variant-numeric:tabular-nums}
+#tt0,#tt1,#tt2{display:none!important}.ttb{display:flex;gap:6px;margin:4px 0}.ttb button{flex:1}.ttb button.on{border-color:var(--ac);color:var(--ac);font-weight:bold;box-shadow:inset 0 0 0 1px var(--ac)}.ttd{font-size:11px;color:var(--mu);margin-bottom:4px}
+.post{display:block;padding:8px 10px}.post .av{width:auto;padding:0;background:none;border:0;font-size:0;margin-bottom:2px}.post .av b{display:inline;font-size:12px;color:var(--tx)}.post .bd{padding:0}
+@media(pointer:coarse){button,select{min-height:40px}}
+@media(min-width:761px){
+ #main{grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);max-width:1300px}
+ body #mtab{display:flex;position:sticky;top:78px;z-index:4;background:var(--hd);border:1px solid var(--bd);margin-bottom:10px}
+ body #mtab button{flex:1;min-height:40px;border:0;border-right:1px solid var(--bd);background:transparent;border-radius:0;font-weight:bold}
+ body #mtab button[data-t=play]{display:none}
+ body #mtab button.on{background:var(--pn);color:var(--ac);box-shadow:inset 0 -3px 0 var(--ac)}
+ body #mtab i{font-style:normal;background:var(--ac);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+ body:not([data-tab=up]) [data-mt=up],body:not([data-tab=feed]) [data-mt=feed]{display:none!important}
+ #tick{display:block;cursor:pointer;padding:6px 10px;border:1px solid var(--bd);background:var(--pn);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tick:empty{display:none}
+ #fnew{position:sticky;top:124px;z-index:4;margin:0 auto 6px;width:max-content;background:var(--ac);color:#fff;border:0;border-radius:16px}
+}
+#wb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25;padding:20px;overflow:auto}
+#wb .pn{max-width:420px;margin:12vh auto}#wb .row b{white-space:nowrap}
+@media(max-width:760px){
+ body.mob{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:13px}
+ body.mob #top{padding:6px 8px}body.mob #top .tr{gap:2px 10px}body.mob #top>.tr:first-child>b{font-size:12px}
+ body.mob #main{display:block;padding:8px}
+ body.mob #top>.tr:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 10px}body.mob #top .s{overflow:hidden;text-overflow:ellipsis}
+ body.mob button,body.mob select{min-height:44px;padding:6px 10px}
+ body.mob .rb{min-width:110px;max-width:42%;white-space:normal;flex:0 1 auto}body.mob .row .rl{flex:1 1 55%;min-width:0;padding-right:4px}
+ body.mob #l5l .row,body.mob #e4ml .row{flex-wrap:wrap}body.mob #l5l .rl,body.mob #e4ml .rl{flex:1 1 100%}body.mob #l5l .rb,body.mob #e4ml .rb{max-width:none;margin:4px 0 2px}body.mob #l5l .row>span{display:flex;gap:6px;flex-wrap:wrap}body.mob .row{padding:6px 0}
+ body.mob #mtab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--hd);border-top:2px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+ body.mob #mtab button{flex:1;min-height:56px;border:0;border-right:1px solid var(--bd);background:transparent;border-radius:0;font-weight:bold;position:relative}
+ body.mob #mtab button.on{background:var(--pn);color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+ body.mob #mtab i{font-style:normal;background:var(--ac);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+ body.mob [data-mt]{display:none!important}
+ body.mob[data-tab=play] [data-mt=play]:not([style*="display: none"]):not([style*="display:none"]),
+ body.mob[data-tab=up] [data-mt=up]:not([style*="display: none"]):not([style*="display:none"]),
+ body.mob[data-tab=feed] [data-mt=feed],body.mob[data-tab=log] [data-mt=log],body.mob[data-tab=ach] [data-mt=ach]{display:block!important}
+ body.mob #tick{cursor:pointer;padding:8px 10px;border:1px solid var(--bd);background:var(--pn);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+ body.mob #logp .tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ body.mob .post{display:block;padding:8px 10px}
+ body.mob .post .av{width:auto;padding:0;background:none;border:0;font-size:11px;color:var(--mu);margin-bottom:2px}
+ body.mob .post .av b{display:inline;margin-right:6px;color:var(--tx)}
+ body.mob .post .bd{padding:0}
+ body.mob .post .av{font-size:0}body.mob .post .av b{font-size:12px}
+ body.mob #tick:empty{display:none!important}
+ body.mob #fnew{position:sticky;top:70px;z-index:4;margin:0 auto 6px;width:max-content;background:var(--ac);color:#fff;border:0;border-radius:16px;min-height:36px}
+}
+
+#aw{display:none!important}.ban{cursor:pointer}
+.escb{width:100%}.escb .ttb button{padding:4px 2px}
+#fnew{height:32px;min-height:32px!important;margin:0 auto -32px!important;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+body.mob[data-tab=feed] #top{position:static}
+body.mob[data-tab=feed] #fnew{top:calc(8px + env(safe-area-inset-top,0px))}
+
+label.pn:has(#ball){display:flex!important;align-items:center;gap:6px}
+/* header fills the safe area so nothing scrolls by above it (Haydn, Dec 9) */
+:root{padding-top:0!important}#top{top:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
+button.auto{border-style:dashed;background:transparent;color:var(--mu)}
+#e4sb .ttb button{font-size:12px;line-height:1.2}
+@media(min-width:761px) and (max-height:520px){#top{position:static}body #mtab{top:0}#fnew{top:52px}}
+body.mob #hu5{display:none}
+#n5i0,#n5i1,#n5i2,#n5i3{display:block;white-space:pre-line}
+#d5b .ttd{min-height:2.8em}
+#n5x{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#rs,#sp,#dbg,#rsn{display:none!important}</style></head><body>
+<div id="top"><div class="tr"><b>SLOP WATCH</b> <i id="era">Era 1</i>
+<span class="s" id="ew">Eng <b id="e">0</b></span><span class="s" id="ow">Obs <b id="o">0</b></span><span class="s" id="rcw" style="display:none">Receipts <b id="rc">0</b></span><span class="s" id="nw"><i>Net Eng/s</i> <b id="re">0</b></span><span class="s" id="flw" style="display:none">Followers <b id="fl">0</b></span>
+<span class="s" id="a3" style="display:none">Followers <b id="lf3">0</b> <i id="aw"></i></span><span class="s" id="f3" style="display:none">Outrage Fuel <b id="rp">0</b></span><span class="s" id="c3" style="display:none">Clout <b id="clv">0</b></span><span class="s" id="a4" style="display:none">Subscribers <b id="sb4">0</b></span><span class="s" id="m4" style="display:none">Ad Revenue <b id="cs4">$0</b></span><span class="s" id="dr4w" style="display:none">Drama <b id="dr4">0</b></span><span class="s" id="a5" style="display:none">Audience <b id="au5">0</b> <i id="hu5"></i></span><span class="s" id="m5" style="display:none">Ad Revenue <b id="cs5">$0</b></span><span class="s" id="f5" style="display:none"><span id="fl5n">Drama</span> <b id="fl5">0</b></span></div>
+<div class="tr"><span class="s"><i>Time</i> <b id="tm">00:00:00</b></span><button id="ex">Export Log</button><button id="sv">Save</button><button id="rs">Reset</button><button id="sp">Speed: 1x</button><span id="dbg" style="display:none"><span class="s"><i>Jump:</i></span> <button id="j1">Era 1</button> <button id="j2">Era 2 Mid</button> <button id="j3">Era 3</button> <button id="j4">Era 4</button> <button id="j5">Era 5</button></span><span id="msg" style="color:var(--mu)"></span></div></div>
+<div id="main"><div id="L"><div id="tick" data-mt="play"></div><div class="pn" id="logp" data-mt="log"><h3>Settings</h3><div class="pb" id="logb"><div class="row"><div class="rl">Theme</div><div class="ttb" id="o_th"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div><div class="row"><div class="rl">Numbers</div><div class="ttb" id="o_nf"><button data-v="0">12.30M</button><button data-v="1">1.23e7</button><button data-v="2">12.3e6</button></div></div><div class="row"><div class="rl">Ask before Prestige and Touch Grass</div><div class="ttb" id="o_cf"><button data-v="1">On</button><button data-v="0">Off</button></div></div><div class="row"><div class="rl">Music</div><div class="ttb"><button id="o_mu">Play music</button></div></div><div class="row"><div class="rl">Achievement pop-ups</div><div class="ttb" id="o_to"><button data-v="1">On</button><button data-v="0">Off</button></div></div><div class="row" style="display:block"><div class="rl">Game</div><small id="rsn" style="color:var(--mu)">Reset wipes everything, achievements included.</small><div id="stb"></div></div></div></div><div class="pn" id="achp" data-mt="ach"><h3 id="ach3">Achievements</h3><div class="pb" id="achb"></div></div><div class="pn" id="abp" data-mt="log"><h3>About</h3><div class="pb"><div><b>Slop Watch</b> · v1.0</div><div style="margin-top:4px">Designed by McMonkin.</div><div style="margin-top:4px;color:var(--mu)">Built with a lot of help from AI (Claude): code, balance sims and most of the writing. Yes, we noticed.</div></div></div><div class="pn" id="savp" data-mt="log"><h3>Save code</h3><div class="pb"><small style="color:var(--mu)">If your progress does not survive closing the app, copy a save code before you close and load it next time. Time away still counts.</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="svx">Copy save code</button><button id="svi">Load save code</button></div><textarea id="svt" placeholder="Paste a save code here, then tap Load save code" style="width:100%;height:70px;background:var(--pn);color:var(--tx);border:1px solid var(--bd);font:11px monospace"></textarea><div id="svm" style="color:var(--mu)"></div></div></div><label class="pn" style="display:block;padding:6px 8px"><input type="checkbox" id="hdm"> Hide Maxed<button id="ball" style="margin-left:auto">Buy all affordable</button><button id="bauto" style="display:none" title="Unlocked by Touch Grass">Auto: Off</button></label>
+<div class="pn" id="p5e" style="display:none"><h3>The Algorithm</h3><div class="pb"><div id="g5a" style="font-size:11px"></div><div id="g5r" style="margin-top:6px"></div></div></div>
+<div class="pn" id="p5n" style="display:none"><h3>Content Network</h3><div class="pb"><div id="n5s" style="font-size:11px;margin-bottom:6px"></div><div id="n5l"></div><div id="n5x" style="margin-top:4px"></div></div></div>
+<div class="pn" id="p5d" style="display:none"><h3>The Detector</h3><div class="pb"><div>Scan target <select id="d5s" style="display:none"></select><div id="d5b" class="escb"><div class="ttb"><button data-v="0">Indie trailers</button><button data-v="1">Studio pages</button><button data-v="2">Other creators</button></div><div class="ttd"></div></div></div><div class="row" id="d5mw"><div class="rl"><b>Mass Reporting</b> <small id="d5ml"></small><br><small>Report every channel that is not yours. +3% views per level. Paid in Flags.</small></div><button class="rb" id="d5mb"></button></div><div class="row" id="d5xw"><div class="rl"><b>Expand Scan Scope</b><br><small>Scan your oldest channel. Pays 2 minutes of Flags; the channel is retired. Goes to your current build first. Back-to-back scans pay less.</small></div><button class="rb" id="d5x">Scan</button></div></div></div>
+<div class="pn" id="p5f" style="display:none"><h3>Engagement Farm</h3><div class="pb"><div class="r"><span>Bought viewers <b id="f5v"></b></span><span><button id="f5m">-25%</button> <button id="f5p">+25%</button></span></div><small style="color:var(--mu)">More views and audience; bought viewers pay half and raise Ad Risk.</small></div></div>
+<div class="pn" id="p5k" style="display:none"><h3>Ad Risk</h3><div class="pb"><div class="bar hb"><div id="k5b"></div><span class="mk" style="left:50%"></span><span class="mk" style="left:80%"></span></div><div class="hr"><span id="k5t"></span></div></div></div>
+<div class="pn" id="p5u" style="display:none"><h3>Pipeline Upgrades (Ad Revenue)</h3><div class="pb"><button id="u5all" style="margin-bottom:6px">Buy all affordable</button><div id="u5l"></div></div></div>
+<div class="pn" id="p5l" style="display:none"><h3>Layers</h3><div class="pb"><ul id="l5l"></ul></div></div>
+<div class="pn" id="e4s" style="display:none"><h3>Channel Studio</h3><div class="pb"><div id="e4ln"></div><div class="r" style="margin:4px 0"><button id="e4go">Start Essay</button></div><div id="e4dr" style="font-size:11px;margin:4px 0"></div><div class="bar hb"><div id="e4rk"></div><span class="mk" style="left:50%"></span><span class="mk" style="left:80%"></span></div><div class="hr"><span id="e4rt"></span></div></div></div>
+<div class="pn" id="e4f" style="display:none"><h3>Legion Fronts</h3><div class="pb"><div id="e4st" style="display:none;margin-bottom:6px">Channel Stance <small id="e4sc" style="color:var(--mu)"></small><select id="e4ss" style="display:none"></select><div id="e4sb" class="escb"><div class="ttb"><button data-v="0">Just Raising Awareness</button><button data-v="1">Protect Real Artists</button><button data-v="2">Zero Tolerance</button></div><div class="ttd"></div></div></div><div id="e4id" style="display:none;margin-bottom:6px"></div><div id="e4fr"></div></div></div>
+<div class="pn" id="e4u" style="display:none"><h3>Studio Upgrades (Ad Revenue)</h3><div class="pb"><div id="e4ul"></div><div style="margin-top:6px"><div class="row"><div class="rl"><b>Paid Promotion</b> <small id="e4pl"></small><br><small>Instantly gain 3 essays' worth of new subscribers</small></div><button class="rb" id="e4pb"></button></div></div></div></div>
+<div class="pn" id="e4m" style="display:none"><h3>Subscriber Unlocks</h3><div class="pb"><ul id="e4ml"></ul></div></div>
+<div class="pn" id="e3p" style="display:none"><h3>Multi-Front Brigade</h3><div class="pb"><div id="atg" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button id="aab" style="display:none"></button><button id="atb" style="display:none"></button></div><div class="tp" id="cpt" style="white-space:normal;line-height:1.4"></div><div id="cpw" style="display:none;visibility:hidden;color:#e0a800;font-size:11px;font-weight:bold;margin-top:2px">&#9888; Not enough spare Fuel: escalated Fronts post Measured</div><div id="sls" style="margin-top:6px"></div></div></div>
+<div class="pn" id="tpn"><h3>Drafting Tabs</h3><div class="pb"><div id="tabs"></div><button id="ot" style="display:none"></button> <button id="rt" style="display:none"></button></div></div>
+<div class="pn" id="hpn"><h3>Moderation Heat</h3><div class="pb"><div id="st" style="font-size:11px;margin-bottom:6px"></div><div id="hm"></div>
+<div style="margin-top:4px"><button id="tg" style="display:none"></button></div><div id="bf"></div></div></div>
+<div class="pn" id="op"><h3>Observation Upgrades</h3><div class="pb" id="ups"></div></div>
+<div class="pn" id="dp" style="display:none"><h3>Detective Upgrades (Receipts)</h3><div class="pb" id="dps"></div></div>
+<div class="pn" id="kp" style="display:none"><h3>Viral Phrase-Deck Upgrades (Outrage Fuel)</h3><div class="pb" id="kps"></div></div>
+<div class="pn" id="qp" style="display:none"><h3>Clout Milestones</h3><div class="pb"><ul id="qms"></ul><div style="margin-top:6px"><div id="vcs"></div></div></div></div>
+<div class="pn" id="rcp" style="display:none"><h3>Community Reach</h3><div class="pb"><div id="aw2" class="tp" style="margin-bottom:6px"></div><div id="rcl" style="font-size:11px"></div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div></div></div>
+<div class="pn" id="emp"><h3>Engagement Upgrades</h3><div class="pb"><ul id="ms"></ul></div></div>
+<div class="pn" id="fs" style="display:none"><h3>Follower Shop</h3><div class="pb"><div id="zs"></div><div class="row"><div class="rl"><b>Echo Chamber</b><br><small id="egs"></small></div><button class="rb" id="eg"><span id="egc"></span></button></div></div></div><div class="pn" id="pp" style="display:none"><h3>Era 2 Capstone</h3><div class="pb"><div id="pnx" style="margin-bottom:6px"></div><button id="pr"></button><div class="row" id="tbb" style="display:none;margin-top:6px"><div class="rl"><b>Algorithmic Thread Bump</b> <small id="tbl"></small><br><small>+15% Follower gain this run</small></div><button class="rb" id="tbk"><span id="tbc"></span></button></div></div></div>
+</div><div id="R"><div class="ban" id="ban">Era 2: Doing the Research</div><div class="ban" id="ban4">Era 4: The Video Essay</div><div class="ban" id="ban3">Era 3: The Callout</div>
+<div class="pn" id="fdp"><button id="fnew"></button><h3 id="fdh">Live Forum Feed - Thread: "Trailer Discussion"</h3><div id="fd"></div></div></div></div>
+<div id="mtab"><button data-t="play">Play</button><button data-t="up">Upgrades<i id="ubdg" style="display:none"></i></button><button data-t="feed">Feed</button><button data-t="ach"><span class="dl">Achievements</span><span class="ml">Trophies</span></button><button data-t="log">Settings</button></div><div id="wb"><div class="pn"><h3>Welcome back</h3><div class="pb"><div id="wbb"></div><div style="margin-top:10px;text-align:center"><button id="wbok" style="font-weight:bold;padding:6px 18px">Continue</button></div></div></div></div><div id="x5" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:31;padding:20px;overflow:auto"><div class="pn" style="max-width:560px;margin:4vh auto"><h3>Logged Off</h3><div class="pb"><div id="x5b"></div><div style="margin-top:10px;text-align:center"><div id="x5gw" style="margin:4px 0 12px"><button id="x5g" style="font-weight:bold;padding:8px 18px">Touch Grass</button><div id="x5gt" style="font-size:11px;color:var(--mu);margin-top:6px"></div></div><small><a href="#" id="x5r" style="color:var(--mu)">Log back in</a></small></div></div></div></div>
+<div id="x4" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;padding:20px;overflow:auto"><div class="pn" style="max-width:560px;margin:4vh auto"><h3>Thread Archived</h3><div class="pb"><div id="x4b"></div><div style="margin-top:10px;text-align:center"><button id="x4go" style="font-weight:bold;padding:6px 14px">Upload Channel Trailer</button></div></div></div></div>
+<div id="mo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;padding:20px"><div class="pn" style="max-width:520px;margin:5vh auto"><h3>Export Log</h3><div class="pb"><textarea id="lg" readonly style="width:100%;height:240px;background:var(--pn);color:var(--tx);border:1px solid var(--bd);font:11px monospace"></textarea><div id="cm" style="color:var(--mu);margin:4px 0"></div><button id="cp">Copy</button> <button id="cl">Close</button></div></div></div>
+<script>
+// Era 3 v3: own save slot. On first load it imports the shared old slot once (Era 3 progress restarts, Followers kept).
+const $=s=>document.querySelector(s),KEY='slopwatch_e3_v3',OLDKEY='slopwatch_e1_v2';
+// Debug Jump buttons only show when the page URL contains "debug" (e.g. file.html#debug)
+const DBG=false;
+const PH=['Watch Trailer','Take Notes','Draft Critique','Proofread & Post'];
+const UP=[['1.25x Playback',3,1.5,15,'-8% P1&P2 time'],['Mech Switches',4,1.5,15,'-8% P3&P4 time'],['Pause-Frame Notes',6,1.55,12,'+1.0 Obs & +15% Obs yield/cycle'],['Water Break',8,1.45,15,'+0.35 Heat decay/s'],['Spot Detail+',5,1.5,10,'+0.5s shaved/click'],['Pedantic Footnotes',15,1.25,20,'+2.5% Eng/post/lvl']];
+const DU=[['400% Pixel Zoom',4,1.48,15,'+0.5 Receipts/cycle, +12% Receipt yield/lvl'],['Contrast Crank',6,1.52,15,'-6% P2 & P3 time/lvl'],['Browser Multi-Profile',8,1.5,15,'+0.4 Heat decay/s on all tabs'],['MS Paint Red Circles',10,1.55,12,'+8% Eng on Receipt-boosted posts/lvl'],['Pedantic Bullet-Points',20,1.25,25,'+3% additive Eng/post/lvl']];
+const MS=[[25,'Spellcheck','+25% Eng/post'],[60,'Compliment Sandwich','-20% Heat/post, +15% Eng/post'],[150,'Dual-Monitor','Unlocks Tab 2'],[350,'Saved Snippets','-50% P3 time, +1.0 Obs yield/post, -15% Eng, +20% Heat/post'],[650,'Timestamped Lists','+40% Eng/post, +50% Obs yield/post'],[1000,'Trusted Badge','Unlocks Thread Toggle'],[2200,'Draft Hold Toggle','Tab 1 checkbox: hold finished posts until Heat will not hit 100%'],[25,'Polite Macro Formatting','Auto-starts Tab 1 & Tab 2 cycles, -15% Heat/post'],[3800,'"Well, Actually..." Essay','+55% Eng/post in Heated Debate / Flame War'],[6000,'Skim the Keyframes','Skips P1, -20% Eng, +25% Heat/post'],[12000,'Alt-Account VPN','Starts Era 2: Doing the Research. Adds Receipts, Detective upgrades, thread choice, Heat per tab'],[225,'Deep-Dive Research','Toggle: spend 2 Obs per post for 2x Eng'],
+[11000,'Metadata EXIF Scraper','+1.5 base Receipts/cycle, +15% Eng/post'],[19000,'Third Monitor','Unlocks Tab 3, with its own Heat bar and thread'],[33000,'"Just Asking Questions" Disclaimer','-20% Heat/post, +20% Eng/post'],[51000,'Receipt Evidence Mode','Toggle: attach Receipts to posts for more Eng'],[75000,'Tab 3 Auto-Scheduler','Auto-starts Tab 3, Hold checkbox for Tabs 2 & 3, -15% Eng, +15% Heat/post'],[105000,'Bullet-Point Evidence Lists','-35% P3 & P4 time, -20% Eng, +20% Heat/post'],[150000,'Spin Up Alt-Account Network','Unlocks Prestige Reset']];
+const FU=[['Algorithmic Reach',4,1.65,8,'+15% Eng/post & +30% follower gain per lvl'],['Veteran Burner Alts',5,1.7,6,'-10% phase time, +0.5/s Heat decay & +1 free starting level to all Obs & Receipt upgrades per lvl'],['Forum Automation Suite',0,0,4,'Auto-buys upgrades. Lv1: Obs · Lv2: Era 1 Eng · Lv3: Receipts · Lv4: Era 2 Eng',[6,12,20,32]]];
+const ORD=[7,0,1,2,11,3,4,5,6,8,9,10,12,13,14,15,16,17,18];
+const NAMES=['pixel_pete','RetroRita','indie_fan88','dev_lurker','CozyCat','NeoTokyoDan','patchnotes','wishlist_wendy','boss_rush_bob','zoom_and_enhance'];
+const FEAT=['art style','soundtrack','combat loop','UI design','pixel work','level design','animation'];
+const S0=['Thank you for sharing this trailer. The art direction feels cohesive and the pacing of the footage shows real care. I would love to see more of the movement system in a future update, as it seems central to the experience.','I watched this twice before commenting. The lighting in the second scene is wonderful, and the music supports the mood without overpowering it. Best of luck with development, and please keep us posted.','Great work from the team. The UI is readable and the combat looks weighty. One small suggestion: a slightly longer look at the inventory screen would help me judge how deep the systems go.'];
+const S1=['Lovely art style. Please show more of the combat next time.','Nice trailer, the music fits well. Wishlisted and waiting for news.','Solid pacing. The UI looks clean; hope the controls feel as good.'];
+const T2=()=>`Nice trailer. The ${FEAT[Math.random()*FEAT.length|0]} works well, though I would suggest showing more of the actual gameplay next time.`;
+const S3=['I am only trying to help, but a trailer should really show the core gameplay loop within the first thirty seconds.','Respectfully, the frame pacing here suggests the animation was not authored at a consistent frame rate, which is worth fixing.','I know it is easy to overlook, but the UI contrast in the second shot does not meet basic accessibility guidelines.','Just to clarify for anyone reading, a trailer is not the same thing as a vertical slice, and the two should not be confused.'],S4=['As someone who has watched hundreds of these trailers, I feel obliged to explain, once again, why this approach does not work.','I am simply trying to educate the developers here, since nobody else seems willing to point out the obvious flaws.','Honestly, this is not a criticism so much as a free lesson in game design, and I hope the team takes notes.','Well, actually, the term you are looking for is parallax, and it is rather surprising that nobody on the team knew that.'],FD=[S0,S1,0,S3,S4];
+const E1=['I am just asking questions, but why does the shadow under the character change direction between the first and second shots?','Has anyone else noticed the extra ridges along the edge of that rock texture? I am only curious, not accusing anyone.','Zoomed in at 400 percent, there is a lot of JPEG noise around the logo, which makes me wonder how many times this footage was re-exported.','Not saying anything is wrong, but the reflection in the puddle does not seem to match the lighting in the rest of the scene.','Just a thought: the grass at the bottom of the frame looks identical to the grass in the previous trailer, so is it the same asset?'];
+const BUL=['Why is the shadow under the player so soft in only one frame?','Is the foliage in the background the same texture as last month?','What explains the compression noise around the health bar?','Are the extra ridges on the rock model intentional, or an artifact?','Could someone check the frame at 0:43 for a repeated tree?','Why does the UI font weight shift between shots?'];
+const J=()=>'<b>Just asking questions:</b><br>&bull; '+BUL.slice().sort(()=>Math.random()-.5).slice(0,3).join('<br>&bull; ');
+const C1=['Consumer advisory: please wait for independent reviews and proof before preordering anything from this studio.','Reminder to everyone: do not pay for early access until the developers show real gameplay instead of a rendered trailer.','As a consumer protection measure, I am asking this studio to publish refund terms and verifiable footage before launch.','I am not telling anyone what to do, but I strongly advise waiting for proof that these assets are original before spending money.'];
+const W1=['We must protect real artists from this studio, and I will be boycotting every title they release until they apologize publicly.','Defending real art is not optional: every wishlist for this game is a vote against the people who actually draw things by hand.','Anyone supporting this trailer is complicit, so I am asking the community to join the boycott and report the store page.','Real artists deserve better than this, so I am calling on every honest player to refuse this game and spread the word.'];
+// Era 3 targets (5): Solo Indie, Mobile Gacha, Early Access, AA Studio, AAA Publisher
+const TG=[{n:'Solo Indie',cy:.9,f:2.2,fu:.8,c:.7,d:2.5},{n:'Mobile Gacha',cy:1.1,f:1.5,fu:1.8,c:1,d:2.2},{n:'Early Access',cy:1.3,f:1,fu:2.5,c:1.2,d:2},{n:'AA Studio',cy:1.7,f:.9,fu:1.2,c:2,d:2.2},{n:'AAA Publisher',cy:2.2,f:.8,fu:.8,c:3,d:2.5}],NT=TG.length,TI=[...Array(NT).keys()];
+const def=()=>({eng:0,gain:0,tot:0,obs:0,rec:0,fol:0,lf:0,pc:0,tb:0,fv:[0,0,0],era:1,rel:TI.map(()=>100),vu:TI.map(i=>i%3),vp:TI.map(()=>0),aa:0,at:0,fr:[0,1,2].map(i=>({t:i,a:0,p:0,e:0,cp:0})),lv:TI.map(()=>1),aaU:0,atU:0,vc:0,sv:0,era3:0,era4:0,e4:null,e5:null,tw:0,twT:0,hct:0,fuel:0,clout:0,eu:[0,0,0,0],cm:[0,0,0,0,0,0,0],tgs:0,auto:0,pf:0,hide:0,log:[],h:[0,0,0],q:[0,0,0],u:[0,0,0,0,0,0],pu:[0,0,0,0,0,0],pd:[0,0,0,0,0],d:[0,0,0,0,0],m:Array(19).fill(0),useObsForResearch:false,useRec:false,thr:0,tt:[1,1,1],hb:[0,0,0],posts:0,tabs:[0,1,2].map(()=>({p:0,t:0,on:0,cd:0,hd:0,res:0,hr:0,op:0,rp:0,ban:0})),feed:[],tg:0,ab:0,ach:{},stat:{},pb:{},run:{},tgb:0,opt:null});
+function tgm(){return (1+(S.tgb||.5*(S.tg||0)))*(1+.02*achN())}
+const E3KEYS=['rel','vu','vp','aa','at','fr','lv','aaU','atU','vc','fuel','clout','eu','cm','era4'];
+let S=def(),speed=1,arm=0,arm2=0;
+function load(src){try{let raw=src||localStorage.getItem(KEY),mig=0;if(!raw){raw=localStorage.getItem(OLDKEY);mig=!!raw}
+ const j=JSON.parse(raw||'null');if(!j)return;
+ S=Object.assign(def(),j);if(!j.pu){S.pu=(j.u||[]).slice();S.pd=(j.d||[]).slice()}const D=def();
+ for(const k in S)if(!(k in D))delete S[k]; // drop retired fields (Infamy, Freshness, Tab 4, etc.)
+ for(const k in D)if(Array.isArray(D[k])&&Array.isArray(S[k])){while(S[k].length<D[k].length)S[k].push(D[k][S[k].length]);if(k!='log'&&k!='feed'&&S[k].length>D[k].length&&typeof D[k][0]!='object')S[k].length=D[k].length}
+ if(S.lf<S.fol)S.lf=S.fol;
+ if(mig&&(S.era===3||S.era3)){const d=def();E3KEYS.forEach(k=>S[k]=d[k]);S.log.push({name:'[IMPORT] Save from an older build: Era 3 restarted for the 5-target rules (Followers kept)',cost:'',time:fmt(S.tgs)})}
+ fixFronts()}catch(e){}}
+function save(q){try{S.sv=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(!q)flash('Saved')}catch(e){flash('Save failed')}}
+function flash(t){$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',1500)}
+// Number format: commas below 100,000; K from 100k; M from 1M
+const nfS=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(n/1e3).toFixed(1)+'K':n<1e9?(n/1e6).toFixed(2)+'M':n<1e12?(n/1e9).toFixed(2)+'B':n<1e15?(n/1e12).toFixed(2)+'T':n.toExponential(2).replace('+','');
+const nf=n=>{const m=window.OPT?OPT.nf:0,a=Math.abs(n);if(!m||a<1e5||!isFinite(n))return nfS(n);const e=Math.floor(Math.log10(a)),x=m==1?e:e-((e%3)+3)%3,v=n/Math.pow(10,x);return v.toFixed(m==1?2:2-(e-x))+'e'+x};
+const f=n=>n<1000?n.toFixed(1):nf(n),sg=n=>(n>=0?'+':'')+n.toFixed(2);
+const E3=()=>S.era===3;
+const tabOn=i=>i==0||(i==1&&S.m[2])||(i==2&&S.m[13]),holdOK=i=>i==0?S.m[6]:S.m[16],nT=()=>S.m[10]?(S.m[13]?3:2):1;
+const hx=i=>S.m[10]?i:0,H=i=>S.h[hx(i)],Q=i=>S.q[hx(i)],tr=i=>Q(i)?3:H(i)>=80?2:H(i)>=50?1:0;
+const eT=i=>[1,1.3,1.75,.5][tr(i)],ob=i=>tr(i)==1?1.15:1,spd=i=>tr(i)==1?1.1:1;
+const TH=i=>S.m[10]?[[1,1,.8],[1.6,1.4,1.5],[2.2,1.7,3]][S.tt[i]||1]:(S.m[5]&&S.thr?[2.5,1,1.5]:[1,1,1]);
+const ym=()=>Math.pow(1.15,S.u[2])*(1+.5*S.m[4]);
+function dur(p,i){const m=S.m;let d=5*Math.pow(.92,p<2?S.u[0]:S.u[1])*Math.pow(.9,S.fv[1]);if(p==1||p==2)d*=Math.pow(.94,S.d[1]);if(p==2&&m[3])d*=.5;if(p>=2&&m[17])d*=.65;if(p==3&&Q(i))d*=3;return Math.max(.25,d)}
+const eMod=i=>{const m=S.m;return Math.max(.1,1+.25*m[0]+.15*m[1]-.15*m[3]+.4*m[4]-.2*m[9]+.025*S.u[5]+.15*m[12]+.2*m[14]-.15*m[16]-.2*m[17]+.03*S.d[4]+(m[8]&&(tr(i)==1||tr(i)==2)?.55:0))};
+const postEng=(i,r,c)=>tgm()*10*eMod(i)*eT(i)*TH(i)[0]*(r||S.m[10]?2:1)*(c?1.5*(1+.08*S.d[3]):1)*(1+.02*S.lf)*Math.pow(1.15,S.fv[0]);
+const postHeat=i=>{const m=S.m;return 15*(1-.2*m[1])*(1+.2*m[3])*(1-.15*m[7])*(1+.25*m[9])*(1-.2*m[14])*(1+.15*m[16])*(1+.2*m[17])*TH(i)[2]};
+const decay=i=>(1+.35*S.u[3]+.4*S.d[2]+.5*S.fv[1])*(Q(i)?2:1)*(S.tabs.some((T,j)=>hx(j)==i&&T.hd)?.6:1);
+const obsCyc=i=>(3+S.u[2]+S.m[3])*ym()*ob(i),recCyc=i=>(1+.5*S.d[0]+1.5*S.m[12])*(1+.12*S.d[0])*TH(i)[1];
+const gainObs=(x,i)=>{const T=S.tabs[i];T.op=(T.op||0)+x};
+function startT(T,i){T.on=1;T.p=0;T.t=0;T.hd=0;T.res=0;T.hr=0;if(!S.m[10]&&S.useObsForResearch&&S.obs>=2){S.obs-=2;T.res=1}if(S.m[10]&&S.useRec&&S.rec>=2){S.rec-=2;T.hr=1}if(S.m[9]){gainObs(1.5*ym(),i);T.p=1}}
+function publish(i){const k=hx(i),T=S.tabs[i],g=postEng(i,T.res,T.hr);S.obs+=(T.op||0)*ob(i);T.op=0;S.rec+=T.rp||0;T.rp=0;S.eng+=g;S.gain+=g;earnedEngWindow+=g;S.tot+=g;S.posts++;
+ const c=S.m[17]?6:S.m[10]?5:S.m[9]?4:S.m[8]?3:S.m[3]?2:S.m[1]?1:0;S.hct=Math.max(S.hct||0,c);const st=Math.min(6,S.hct),r=a=>a[Math.random()*a.length|0];
+ const rr=a=>{for(let k=0;k<8;k++){const x=r(a);if(!S.feed.slice(0,4).some(f=>f.tx&&f.tx.indexOf(x)>=0))return x}return r(a)};const tx=st==6?J():st==5?rr(E1):st==2?T2():rr(FD[st]);
+ S.feed.unshift({u:r(NAMES),n:S.posts,tx:tgTell(tx,st),g,gm:GN()});if(S.feed.length>30)S.feed.pop();feedDirty=1;tgReply(st);
+ S.h[k]=Math.min(100,S.h[k]+postHeat(i));if(S.h[k]>=100){if(S.m[10]&&S.tt[i]==2){T.ban=20;S.h[k]=0;S.q[k]=0;S.log.push({name:'[BANNED] Tab '+(i+1)+' alt banned on an Asset-Flip thread',cost:'',time:fmt(S.tgs)})}else S.q[k]=1}}
+const pubNext=(T,i)=>T.p==3||(T.p==2&&H(i)>=80&&!Q(i));
+function finish(T,i){const p=T.p;if(p==0){S.tw=(S.tw||0)+1;S.twT=S.tgs}
+ if(p<2)gainObs((p==0?1.5:1.5+S.u[2]+S.m[3])*ym(),i);
+ if(p==1&&S.m[10])T.rp=(T.rp||0)+recCyc(i);
+ if(pubNext(T,i)){publish(i);T.on=0;T.p=0;T.t=0;T.res=0;T.hr=0;return}
+ T.p++}
+function step(dt){sync();if(S.era===5){tick5(dt);return}if(S.era===4){tick4(dt);return}if(S.era3&&S.era!==3)S.era=3;if(E3()){tick3(dt);return}auto();
+ for(let i=0;i<nT();i++){S.h[i]=Math.max(0,S.h[i]-decay(i)*dt);if(S.q[i]&&S.h[i]<50)S.q[i]=0}
+ S.tabs.forEach((T,i)=>{if(!tabOn(i))return;T.cd=Math.max(0,T.cd-dt);if(T.ban>0){T.ban=Math.max(0,T.ban-dt);return}
+  if(!T.on){if((i<2&&S.m[7])||(i==2&&S.m[16]))startT(T,i);else return}
+  T.t+=dt*spd(i);let g=0;
+  while(T.on&&g++<30){const d=dur(T.p,i);if(T.t<d){T.hd=0;break}
+   if(pubNext(T,i)&&S.hb[i]&&holdOK(i)&&(!S.m[10]||S.tt[i]!=2)&&H(i)+postHeat(i)>=100){T.t=d;T.hd=1;break}
+   T.hd=0;T.t-=d;finish(T,i)}})}
+function spot(i){const T=S.tabs[i];if(!T.on||T.cd>0||T.hd)return;T.cd=4;T.t+=1.5+.5*S.u[4];gainObs(.5,i)}
+const cst=(U,l)=>U[5]?U[5][Math.min(l,U[5].length-1)]:Math.floor(U[1]*Math.pow(U[2],l));
+function sync(){S.u=UP.map((U,i)=>Math.min(U[3],(S.pu[i]||0)+S.fv[1]));S.d=DU.map((U,i)=>Math.min(U[3],(S.pd[i]||0)+S.fv[1]))}
+function buy(i){const U=UP[i],c=cst(U,S.pu[i]);if(S.u[i]>=U[3]||S.obs<c)return;S.obs-=c;S.pu[i]++;sync();if(S.u[i]>=U[3])S.log.push({name:'[MAXED] '+U[0],cost:'Lvl '+U[3],time:fmt(S.tgs)})}
+function buyD(i){const U=DU[i],c=cst(U,S.pd[i]);if(S.d[i]>=U[3]||S.rec<c)return;S.rec-=c;S.pd[i]++;sync();if(S.d[i]>=U[3])S.log.push({name:'[MAXED] '+U[0],cost:'Lvl '+U[3],time:fmt(S.tgs)})}
+const MR={17:3000,18:8000};function buyM(i){if(S.m[i]||S.eng<MS[i][0]||S.rec<(MR[i]||0)||(i>=12&&!S.m[10]))return;S.eng-=MS[i][0];S.rec-=MR[i]||0;S.m[i]=1;S.log.push({name:MS[i][1],cost:MS[i][0],time:fmt(S.tgs)});if(i==10){S.h[1]=S.h[2]=S.h[0];S.q[1]=S.q[2]=S.q[0];S.tt=S.tt.map(x=>x||1);S.posts++;S.feed.unshift({u:'you (alt)',n:S.posts,tx:'Unsubscribed from the Cozy Indie Sim threads today. Everyone there is lovely, but nobody in those threads is asking the hard questions. The AAA and asset-flip threads clearly need someone paying closer attention.',g:0});if(S.feed.length>30)S.feed.pop();feedDirty=1}}
+const fmt=s=>{s=Math.floor(s);const p=n=>String(n).padStart(2,'0');return p(s/3600|0)+':'+p(s%3600/60|0)+':'+p(s%60)};
+// ---------- Era 3 (final spec: 5 targets, 3 fronts, Hype Streaks, 5M Clout + 6,000 Followers capstone) ----------
+// Base yields per post (Clout 2, Fuel 3, Followers 0.1) are Claude tuning, not Gemini spec: spec values (6/14/0.25) cleared Era 3 in ~22 min in the sim.
+// Fuel upgrades: additive +15%/lvl, max Lv 10, growth 1.85
+const EU=[['Buzzword Thesaurus',80,1.85,10,'+15% Clout & Fuel/lvl'],['Rage-Bait Algorithms',100,1.85,10,'+15% Outrage Fuel/lvl'],['Short-Term Memory',120,1.85,10,'+15% off-target Relevance recovery/lvl'],['Grassroots Shilling',150,1.85,10,'+15% Follower recruitment/lvl']];
+const VCA=[['Viral Callout Campaign',35000,1.42,Infinity,'+50 instant Followers & +10% Follower recruitment/lvl']];
+const CAPF=12000;
+const CM=[[1000,'Moral Posturing','Unlocks the Posture slot, +25% Clout'],[10000,'Vulnerability Scanner','Vulnerability match 2.0x to 2.5x'],[35000,'Divided Attention','Unlocks 2nd concurrent Front'],[100000,'Escalation Tactics','Unlocks the Escalation slot'],[350000,'Total Saturation','Unlocks 3rd concurrent Front'],[1200000,'"No Evidence Needed" Card','Permanent 2.5x match bonus, +40% Follower recruitment'],[5000000,'Launch Video Essay Channel','Needs 12,000 Followers. Starts Era 4: The Video Essay']];
+const RC=[[150,'Auto-Angle'],[300,'Auto-Target'],[800,'+50% off-target Relevance recovery'],[1800,'1.5x Follower recruitment & Fuel'],[3500,'1.75x permanent Clout'],[12000,'Can launch the Video Essay Channel']];
+const ANG=['Art Critique','Asset Flip','Corporate Greed'],ESC=[[1,1],[1.5,1.5],[2.5,2.5]];
+const SL=[TG.map(g=>g.n),ANG,['Consumer (+50% Fuel)','Crusader (+50% Clout)','Leader (+100% Fol)'],['Measured (1x)','Dogpile (1.5x Clout, drains 1.5x faster, burns Fuel)','Boycott (2.5x Clout, drains 2.5x faster, burns lots of Fuel)']];
+const SLN=['Target','Angle','Posture','Escalation'];
+const nFr=()=>1+(S.cm[2]?1:0)+(S.cm[4]?1:0),slVis=m=>m<2||(m==2&&S.cm[0])||(m==3&&S.cm[3]);
+const awm=()=>1+Math.max(0,S.lf-100)*.001,lvm=t=>1+.12*(S.lv[t]-1);
+const usedBy=(k,n)=>S.fr.slice(0,nFr()).some((x,j)=>j!=k&&x.t==n);
+const matchM=F=>S.cm[5]?2.5:(F.a==S.vu[F.t]?(S.cm[1]?2.5:2):1);
+function pay(k,r,ef){const F=S.fr[k],t=F.t,g=TG[t],m=matchM(F),lm=lvm(t),ps=slVis(2)?F.p:-1,en=ESC[ef===undefined?(slVis(3)?F.e:0):ef][0],aw=awm()*tgm();
+ return{c:6*g.c*(1+.15*S.eu[0])*m*(ps==1?1.5:1)*en*r*(1+.25*S.cm[0])*aw*(S.lf>=3500?1.75:1)*lm,
+ fu:6*g.fu*(1+.15*S.eu[0]+.15*S.eu[1])*m*(ps==0?1.5:1)*r*aw*(S.lf>=1800?1.5:1)*lm,
+ fo:.15*g.f*(1+.15*S.eu[3]+.1*S.vc+(S.cm[5]?.4:0))*(S.lf>=1800?1.5:1)*(ps==2?2:1)*r*lm}}
+function libs(k){return libsN(k)}
+function libs0(k){const F=S.fr[k],h=S.hct||0,x=Math.random(),r=a=>a[Math.random()*a.length|0];
+ if(h>=8&&x<.35)return r(W1);if(h>=7&&x<.3)return r(C1);
+ const T=['a solo indie dev','a mobile gacha studio','an early access studio','an AA studio','a AAA publisher'][F.t],A=['the art direction looks lifted from other work','the game appears to be a flipped asset pack','the pricing is pure corporate greed'][F.a],P=slVis(2)?['As a consumer advocate','As a community crusader','As a community leader'][F.p]:'As a longtime forum member',E=slVis(3)?['Please take a moment to think about it.','Everyone should pile on this one.','We need to boycott this game.'][F.e]:'Please think twice before buying.';
+ let t=`${P}, I have to point out that ${T} is in trouble because ${A}. ${E}`;if(S.cm[5])t+=' Real artists deserve better, and anyone who stays silent is part of the problem.';return t}
+function pushFeed(tx,g,l){S.feed.unshift({u:NAMES[Math.random()*NAMES.length|0],n:S.posts,tx,g,l,gm:LGM||undefined});LGM=null;if(S.feed.length>30)S.feed.pop();feedDirty=1}
+let EXPOSED=0;
+function exposed(o,k){S.stat.ex=(S.stat.ex||0)+1;const y=pay(k,1),b=y.c*20;S.clout+=b;S.lf+=y.fo*20;S.lv[o]++;S.vp[o]=1;EXPOSED++;pushFeed('Studio Exposed! '+TG[o].n+' was called out (Lv. '+S.lv[o]+'), and the whole community noticed.',b,'Clout (Exposed)');if(Math.random()<.3)closure(TG[o].n)}
+// Two active Fronts can never share a target
+function setTarget(k,n){const F=S.fr[k],o=F.t;if(n==o||usedBy(k,n))return;if(S.rel[o]<25)exposed(o,k);F.t=n;F.cp=0}
+function fixFronts(){S.fr.forEach(F=>{if(!(F.t>=0&&F.t<NT))F.t=0});for(let k=1;k<nFr();k++)if(usedBy(k,S.fr[k].t)||S.fr.slice(0,k).some(x=>x.t==S.fr[k].t)){let b=-1;TI.forEach(j=>{if(!S.fr.slice(0,nFr()).some(x=>x.t==j)&&(b<0||S.rel[j]>S.rel[b]))b=j});if(b>=0){S.fr[k].t=b;S.fr[k].cp=0}}}
+function bn(id,on){const B=window.BNT||(window.BNT={}),el=$('#'+id);if(!el)return;if(!on){B[id]=0;el.style.display='none';return}const t=performance.now();if(B[id]===undefined)B[id]=-1;else if(B[id]===0)B[id]=t;el.style.display=B[id]>0&&t-B[id]<12000?'block':'none'}
+function setSlot(k,m,v){const F=S.fr[k];if(m==0)setTarget(k,v);else if(m==1)F.a=v;else if(m==2)F.p=v;else F.e=v}
+function tick3(dt){const nF=nFr(),act=S.fr.slice(0,nF);
+ if(S.lf>=150&&!S.aaU){S.aaU=1;S.aa=1;S.log.push({name:'Auto-Angle unlocked (ON)',cost:'',time:fmt(S.tgs)})}
+ if(S.lf>=300&&!S.atU){S.atU=1;S.at=1;S.log.push({name:'Auto-Target unlocked (ON)',cost:'',time:fmt(S.tgs)})}
+ if(S.aa&&S.lf>=150)act.forEach(F=>F.a=S.vu[F.t]);
+ if(S.at&&S.lf>=300)for(let k=0;k<nF;k++){const F=S.fr[k];if(S.rel[F.t]<25){let b=-1,bs=-1;TI.forEach(j=>{if(usedBy(k,j)||j==F.t||S.rel[j]<=65)return;const sc=S.rel[j];if(sc>bs){bs=sc;b=j}});if(b>=0)setTarget(k,b)}}
+ const used=act.map(x=>x.t),rec=2*(1+(S.lf>=800?.5:0)+.15*S.eu[2]);
+ TI.forEach(j=>{if(used.includes(j))return;S.rel[j]=Math.min(100,S.rel[j]+rec*dt);if(S.vp[j]&&S.rel[j]>=80){S.vu[j]=Math.random()*3|0;S.vp[j]=0}});
+ for(let k=0;k<nF;k++){const F=S.fr[k];F.cp+=dt;let g=0;
+  while(F.cp>=TG[F.t].cy&&g++<30){const t=F.t;F.cp-=TG[t].cy;let e=slVis(3)?F.e:0,y=pay(k,S.rel[t]/100,e);if(e&&S.fuel-fuelRes()+y.fu*(1-BURN[e])<0){e=0;y=pay(k,S.rel[t]/100,0)}F.lastE=e;S.clout+=y.c;S.fuel+=y.fu*(1-BURN[e]);S.lf+=y.fo;S.rel[t]=Math.max(10,S.rel[t]-TG[t].d*ESC[e][1]/(1+.25*(S.lv[t]-1)));S.posts++;pushFeed(libs(k),y.c,'Clout')}}}
+function buyK(i){const U=EU[i],c=cst(U,S.eu[i]);if(S.eu[i]>=U[3]||S.fuel<c)return;S.fuel-=c;S.eu[i]++;if(S.eu[i]>=U[3])S.log.push({name:'[MAXED] '+U[0],cost:'Lvl '+U[3],time:fmt(S.tgs)})}
+function buyV(){const U=VCA[0],c=cst(U,S.vc);if(S.vc>=U[3]||S.clout<c)return;S.clout-=c;S.vc++;S.lf+=50;if(S.vc>=U[3])S.log.push({name:'[MAXED] '+U[0],cost:'Lvl '+U[3],time:fmt(S.tgs)})}
+const BURN=[0,1.5,3],CF=[0,0,0,10000,250000,1200000,4000000],fuelRes=()=>{const n=S.cm.indexOf(0);return n<0?0:CF[n]};
+function buyQ(i){if(!E3()||S.cm[i]||S.clout<CM[i][0]||S.fuel<CF[i]||(i==6&&S.lf<CAPF))return;S.clout-=CM[i][0];S.fuel-=CF[i];S.cm[i]=1;S.log.push({name:CM[i][1],cost:nf(CM[i][0])+' Clout',time:fmt(S.tgs)});if(i==2||i==4)fixFronts();if(i==3)S.hct=Math.max(S.hct||0,7);if(i==5)S.hct=Math.max(S.hct||0,8);if(i==6){S.era4=1;exitCard()}}
+function jump(n){if(!DBG)return;const keep={tgs:S.tgs,log:S.log},nm=['','Era 1','Era 2 Mid','Era 3'][n];
+ if(n==1){S=def();try{localStorage.removeItem(KEY)}catch(e){}}
+ else if(n==2)S=Object.assign(def(),{pc:2,lf:54,fol:10,fv:[3,2,2],era:1,hct:6},keep);
+ else S=Object.assign(def(),{era:3,era3:1,lf:100,fol:0,fuel:100,clout:0,hct:6},keep);
+ resetRates();drawFeed();S.log.push({name:'[DEBUG JUMP] Jumped to '+nm,cost:'',time:fmt(S.tgs)})}
+function buildFronts(){$('#sls').innerHTML=[0,1,2].map(k=>`<div class="tc" id="fw${k}"><b>Front ${k+1}</b> <span id="fi${k}" style="color:var(--mu)"></span><div class="bar"><div id="fb${k}"></div></div>`+[0,1,2,3].map(m=>`<div id="f${k}w${m}" style="display:flex;justify-content:space-between;gap:6px;margin:3px 0;flex-wrap:wrap"><span>${SLN[m]}</span><select id="f${k}s${m}">${SL[m].map((x,j)=>`<option value="${j}">${x}</option>`).join('')}</select></div>`).join('')+`</div>`).join('');
+ [0,1,2].forEach(k=>[0,1,2,3].forEach(m=>$('#f'+k+'s'+m).onchange=e=>{setSlot(k,m,+e.target.value);e.target.blur()}))}
+buildFronts();
+function ui3(){const on=E3();
+ ['e3p','qp','kp','rcp'].forEach(id=>$('#'+id).style.display=on?'':'none');
+ ['tpn','hpn','emp'].forEach(id=>$('#'+id).style.display=on?'none':'');
+ if(!on)return;
+ ['op','dp','fs','pp'].forEach(id=>$('#'+id).style.display='none');
+ const nF=nFr(),y0=pay(0,S.rel[S.fr[0].t]/100);
+ $('#cpt').textContent=`Fronts ${nF}${fuelRes()?' | Fuel saved for next milestone: '+nf(Math.min(S.fuel,fuelRes()))+' / '+nf(fuelRes()):''} | Front 1: ${f(y0.c)} Clout, ${f(y0.fu)} Fuel, ${y0.fo.toFixed(2)} Fol/post`;
+ [0,1,2].forEach(k=>{const F=S.fr[k],t=F.t;$('#fw'+k).style.display=k<nF?'':'none';if(k>=nF)return;
+  $('#fi'+k).textContent=`${TG[t].n} Lv.${S.lv[t]} | ${Math.round(S.rel[t])}% | Vulnerable: ${ANG[S.vu[t]]}`;
+  $('#fb'+k).style.width=Math.min(100,F.cp/TG[t].cy*100)+'%';
+  $('#f'+k+'w2').style.display=slVis(2)?'flex':'none';$('#f'+k+'w3').style.display=slVis(3)?'flex':'none';
+  [0,1,2,3].forEach(m=>{const s=$('#f'+k+'s'+m),v=[F.t,F.a,F.p,F.e][m];if(m==0&&document.activeElement!==s)[...s.options].forEach((o,j)=>{const ub=usedBy(k,j),x=`${TG[j].n} L${S.lv[j]} ${Math.round(S.rel[j])}%${ub?' (in use)':''}`;if(o.textContent!=x)o.textContent=x;o.disabled=ub});if(+s.value!=v&&document.activeElement!==s)s.value=v})});
+ upd(EU,S.eu,'k','Fuel');upd(VCA,[S.vc],'v','Clout');
+ $('#rcl').innerHTML=RC.map(x=>`<div>${S.lf>=x[0]?'✓':'○'} ${nf(x[0])} Followers: ${x[1]}</div>`).join('')+`<div style="margin-top:4px">Followers: ${nf(S.lf)}</div>`;
+ $('#aab').style.display=S.lf>=150?'':'none';$('#aab').textContent='Auto-Angle: '+(S.aa?'On':'Off');
+ $('#atb').style.display=S.lf>=300?'':'none';$('#atb').textContent='Auto-Target: '+(S.at?'On':'Off');
+ CM.forEach((m,i)=>{$('#qm'+i).style.display=S.hide&&S.cm[i]?'none':'';$('#qm'+i).className='row m'+(S.cm[i]?' d':'');const b=$('#qb'+i);b.textContent=S.cm[i]?'Owned':'Buy '+nf(m[0])+' Clout'+(CF[i]?' + '+nf(CF[i])+' Fuel':'');b.disabled=!!S.cm[i]||S.clout<m[0]||S.fuel<CF[i]||(i==6&&S.lf<CAPF)})}
+function buyF(i){const U=FU[i],l=S.fv[i],c=cst(U,l);if(l>=U[3]||S.fol<c)return;S.fol-=c;S.fv[i]++;sync()}
+function buyG(){if(S.era3||S.lf<60||S.fol<25)return;S.fol-=25;S.era3=1}
+const tbc=()=>Math.floor(75000*Math.pow(1.6,S.tb));
+function buyTB(){if(!S.m.slice(0,19).every(x=>x)||S.eng<tbc())return;S.eng-=tbc();S.tb++}
+const pend=()=>Math.floor(1.8*Math.pow(S.tot/10000,.62)*(1+.3*S.fv[0]+.15*S.tb))+Math.floor(S.pf||0);
+function auto(){const a=S.fv[2];if(a>=1&&!S.m[10])UP.forEach((_,i)=>buy(i));
+ if(a>=2)ORD.forEach(i=>{if(i<12)buyM(i)});
+ if(a>=3&&S.m[10])DU.forEach((_,i)=>buyD(i));
+ if(a>=4&&S.m[10])ORD.forEach(i=>{if(i>=12&&i<19)buyM(i)})}
+let lastFeedRenderTime=0,feedDirty=0;
+function drawFeed(){lastFeedRenderTime=performance.now();feedDirty=0;$('#fd').innerHTML=S.feed.slice(0,30).map(p=>`<div class="post"><div class="av"><b>${p.l=='dev'?p.u:p.l=='hist'?'Watch History':p.l=='chan'?'SlopWatch':S.era<4&&p.l=='news'?'Forum News':S.era<4?p.u:p.l=='news'?'Newswire':p.l=='human'?p.u:p.l?'SlopWatch':p.u}</b>${p.l=='dev'?'Developer':p.l=='hist'?'Your account':p.l=='chan'?'Channel':S.era<4&&p.l=='news'?'Pinned':S.era<4?'Member':p.l=='news'?'News':p.l=='human'?'Viewer':p.l?'Channel':'Viewer'}</div><div class="bd"><small>${p.l=='dev'?'Developer update'+(p.gm?' &middot; '+p.gm:''):p.l=='hist'?'Only visible to you':p.l=='chan'?'Community post':p.l=='news'&&S.era<4?'Community update':S.era<4&&!p.g?'Reply'+(p.gm?' &middot; re: '+p.gm:''):S.era>=4?(p.l=='news'?'Industry news':p.l=='human'?'Comment':p.l?'Upload #'+p.n+' &middot; +$'+nf(p.g):'Comment'):'Post #'+p.n+' &middot; +'+f(p.g)+' '+(p.l||'Eng')+(p.gm?' &middot; re: '+p.gm:'')}</small>${p.tx}</div></div>`).join('')||'<div class="pb" style="color:var(--mu)">No posts yet. Start a post to join the discussion.</div>'}
+const TXT=['Model Citizen (1x Eng, 1x Speed)','Heated Debate (+30% Eng, +15% Yield, +10% Speed)','Flame War (+75% Eng, Auto-skip P4)','Mod Queue (-50% Eng, 3x P4 Time, 2x Decay, <50% clear)'];
+const mk=(a,id)=>a.map((u,i)=>`<div class="row" id="${id}w${i}"><div class="rl"><b>${u[0]}</b> <small id="${id}l${i}"></small><br><small>${u[4]}</small></div><button class="rb" id="${id}${i}"><span id="${id}c${i}"></span></button></div>`).join('');
+const upd=(a,lv,id,cur,pl)=>a.forEach((U,i)=>{const l=lv[i],c=cst(U,(pl||lv)[i]),mx=l>=U[3];$('#'+id+'l'+i).textContent=(U[3]<1e9?`Lv ${l}/${U[3]}`:`Lv ${l}`);$('#'+id+'c'+i).textContent=mx?'MAX':(cur=='Fol'||cur=='Fuel'||cur=='Clout'?'Buy '+nf(c)+' '+cur:nf(c)+' '+cur);const b=$('#'+id+i);b.disabled=mx||S[{Obs:'obs',Rec:'rec',Fol:'fol',Fuel:'fuel',Clout:'clout'}[cur]]<c;$('#'+id+'w'+i).style.display=mx&&S.hide?'none':''});
+$('#tabs').innerHTML=[0,1,2].map(i=>`<div class="tc" id="tc${i}"><b>Tab ${i+1}</b><div><select id="tt${i}" style="display:none"><option>AAA Trailer Drop (1.6x Eng, 1.4x Rec, 1.5x Heat)</option><option>Asset-Flip RPG (2.2x Eng, 1.7x Rec, 3x Heat; no Draft Hold; 100% Heat gets the alt banned for 20s)</option></select></div><div class="bar"><div id="tb${i}"></div></div><div class="tp" id="tp${i}"></div><div class="r"><span><label id="hl${i}" style="display:none"><input type="checkbox" id="hc${i}"> Draft Hold</label> <button id="tst${i}">Start Post</button> <button id="tsp${i}">Spot Detail</button></span></div></div>`).join('');
+$('#hm').innerHTML=[0,1,2].map(i=>`<div id="hw${i}"><div class="bar hb"><div id="hf${i}"></div><span class="mk" style="left:50%"></span><span class="mk" style="left:80%"></span></div><div class="hr"><span id="ht${i}"></span></div></div>`).join('');
+$('#ups').innerHTML=mk(UP,'u');$('#vcs').innerHTML=mk(VCA,'v');$('#kps').innerHTML=mk(EU,'k');$('#qms').innerHTML=CM.map((m,i)=>`<li class="row m" id="qm${i}"><div class="rl"><b>${m[1]}</b><br><small>${m[2]}</small></div><button class="rb" id="qb${i}"></button></li>`).join('');$('#zs').innerHTML=mk(FU,'z');FU.forEach((_,i)=>$('#z'+i).onclick=()=>buyF(i));$('#eg').onclick=buyG;$('#tbk').onclick=buyTB;$('#dps').innerHTML=mk(DU,'d');
+$('#ms').innerHTML=ORD.map(i=>{const m=MS[i];return `<li class="row m" id="ml${i}"><div class="rl"><b>${m[1]}</b><br><small>${m[2]}</small></div><button class="rb" id="mb${i}">Buy ${nf(m[0])}</button></li>`}).join('');
+UP.forEach((_,i)=>$('#u'+i).onclick=()=>buy(i));DU.forEach((_,i)=>$('#d'+i).onclick=()=>buyD(i));MS.forEach((_,i)=>$('#mb'+i).onclick=()=>buyM(i));EU.forEach((_,i)=>$('#k'+i).onclick=()=>buyK(i));CM.forEach((_,i)=>$('#qb'+i).onclick=()=>buyQ(i));$('#aab').onclick=()=>S.aa^=1;$('#v0').onclick=buyV;$('#atb').onclick=()=>S.at^=1;
+$('#dbg').style.display=DBG?'':'none';$('#j1').onclick=()=>jump(1);$('#j2').onclick=()=>jump(2);$('#j3').onclick=()=>jump(3);
+[0,1,2].forEach(i=>{$('#hc'+i).onchange=e=>{S.hb[i]=e.target.checked?1:0};$('#tt'+i).onchange=e=>{S.tt[i]=e.target.selectedIndex+1};$('#tst'+i).onclick=()=>{const T=S.tabs[i];if(!T.on)startT(T,i)};$('#tsp'+i).onclick=()=>spot(i)});
+$('#hdm').onchange=e=>S.hide=e.target.checked?1:0;$('#tg').onclick=()=>S.thr^=1;$('#ot').onclick=()=>S.useObsForResearch=!S.useObsForResearch;$('#rt').onclick=()=>S.useRec=!S.useRec;
+$('#sv').onclick=()=>save();
+const logTxt=()=>'Total Run Time: '+fmt(S.tgs)+'\n'+S.log.map(l=>`- [${l.time}] ${l.name}${l.cost===''?'':' ('+(typeof l.cost=='number'?l.cost.toLocaleString('en-US')+' Eng':l.cost)+')'}`).join('\n');
+$('#ex').onclick=()=>{const t=logTxt();$('#lg').value=t;$('#cm').textContent='';$('#mo').style.display='block';$('#lg').select();try{navigator.clipboard.writeText(t).then(()=>$('#cm').textContent='Copied to clipboard.',()=>$('#cm').textContent='Select the text above to copy.')}catch(e){$('#cm').textContent='Select the text above to copy.'}};
+$('#cl').onclick=()=>$('#mo').style.display='none';$('#cp').onclick=()=>{$('#lg').select();try{document.execCommand('copy');$('#cm').textContent='Copied.'}catch(e){}};
+$('#sp').onclick=()=>{speed=speed==1?10:1;$('#sp').textContent='Speed: '+speed+'x'};
+$('#rs').onclick=()=>{if(!arm){arm=1;$('#rs').textContent='Confirm?';setTimeout(()=>{arm=0;$('#rs').textContent='Reset'},3000)}else{arm=0;$('#rs').textContent='Reset';S=def();try{localStorage.removeItem(KEY)}catch(e){}resetRates();drawFeed()}};
+// highestCommentTier (S.hct) persists across Prestige; cleared only on Hard Reset
+$('#pr').onclick=()=>{if(!arm2){arm2=1;setTimeout(()=>arm2=0,3000);return}arm2=0;const p=pend(),pc=(S.pc||0)+1;S.log.push({name:'PRESTIGE RESET (+'+p+' Followers | Total: '+(S.lf+p)+')',cost:'Run #'+pc,time:fmt(S.tgs)});S=Object.assign(def(),{pc,fol:S.fol+p,lf:S.lf+p,fv:S.fv,era3:S.era3,era4:S.era4,hct:S.hct,hide:S.hide,tgs:S.tgs,log:S.log,tg:S.tg,tgb:S.tgb,ab:S.ab,ach:S.ach,stat:S.stat,pb:S.pb,run:S.run,tw:S.tw,twT:S.twT,hb:S.hb,useRec:S.useRec});S.m[2]=1;S.m[7]=1;resetRates();drawFeed();save(1)};
+function ui(){
+ const v=S.m[10];
+ $('#e').textContent=f(S.eng);$('#o').textContent=f(S.obs);$('#rc').textContent=f(S.rec);$('#fl').textContent=nf(S.fol);
+  const e3=E3(),aw=awm();$('#era').textContent=e3?'Era 3':v?'Era 2':'Era 1';
+  $('#ew').style.display=e3?'none':'';$('#ow').style.display=e3||v?'none':'';$('#rcw').style.display=v&&!e3?'':'none';$('#nw').style.display=e3?'none':'';$('#flw').style.display=(v||S.pc>=1||S.fol>0)&&!e3?'':'none';
+  $('#a3').style.display=$('#f3').style.display=$('#c3').style.display=e3?'':'none';
+  $('#lf3').textContent=nf(S.lf);$('#aw').textContent=`(+${Math.round((aw-1)*100)}% Awareness)`;$('#rp').textContent=f(S.fuel);$('#clv').textContent=f(S.clout);
+ $('#tm').textContent=fmt(S.tgs);$('#re').textContent=Math.max(0,R.e||0).toFixed(2);$('#op').style.display=v?'none':'';$('#hdm').checked=!!S.hide;
+ const stt=[];if(!v)stt.push(`Net Obs/Post: Gross ${sg(obsCyc(0))} / Net ${sg(obsCyc(0)-(S.useObsForResearch?2:0))}`);
+ stt.push('Est. Eng/Post: '+f(postEng(0,S.useObsForResearch&&S.obs>=2,v&&S.useRec&&S.rec>=2)),`Heat/Post vs Decay/s: +${postHeat(0).toFixed(1)} vs -${decay(0).toFixed(2)}`,'Net Heat/s: '+sg(R.h));$('#st').innerHTML=stt.map(x=>'<div>'+x+'</div>').join('');
+ let bf='';
+ [0,1,2].forEach(i=>{const k=hx(i),on=tabOn(i),T=S.tabs[i],d=dur(T.p,i),sh=on&&(!i||v);
+  $('#hw'+i).style.display=sh?'block':'none';
+  $('#hf'+i).style.width=S.h[k]+'%';$('#hf'+i).style.background=['#3a9a4a','#d08a00','#c33','#8a3a9a'][tr(i)];
+  $('#ht'+i).textContent=(v?`Tab ${i+1}: `:'')+Math.floor(S.h[k])+'% - '+['Model Citizen','Heated Debate','Flame War','Mod Approval Queue'][tr(i)];
+  if(sh)bf+=`<div>${v?`Tab ${i+1}: `:''}${TXT[tr(i)]}</div>`;
+  $('#tc'+i).style.display=(i==2&&!S.m[13])?'none':'';$('#tc'+i).style.opacity=on?1:.45;
+  const sel=$('#tt'+i);sel.style.display=v&&on?'':'none';if(!S.tt[i])S.tt[i]=1;if(sel.selectedIndex!=S.tt[i]-1)sel.selectedIndex=S.tt[i]-1;
+  $('#hl'+i).style.display=on&&holdOK(i)&&!(v&&S.tt[i]==2)?'':'none';$('#hc'+i).checked=!!S.hb[i];
+  $('#tb'+i).style.width=(T.on?Math.min(100,T.t/d*100):0)+'%';
+  $('#tp'+i).textContent=!on?'Locked':T.ban>0?'Alt banned, making a new account: '+T.ban.toFixed(1)+'s':!T.on?'Idle':T.hd?'Holding post until Heat drops...':`${T.p+1}/4 ${PH[T.p]} ${Math.max(0,d-T.t).toFixed(1)}s${T.res?' [2x Obs]':''}${T.hr?' [Receipts 1.5x]':''}`;
+  const au=(i<2&&S.m[7])||(i==2&&S.m[16]);
+  $('#tst'+i).style.display=au?'none':'';$('#tst'+i).disabled=!on||T.on||T.ban>0;
+  $('#tsp'+i).disabled=!on||!T.on||T.cd>0||T.hd;$('#tsp'+i).textContent=T.cd>0?`Spot Detail (${T.cd.toFixed(1)}s)`:'Spot Detail'});
+ $('#bf').innerHTML='<b>Active effects</b>'+bf;
+ $('#tg').style.display=S.m[5]&&!v?'':'none';$('#tg').textContent='Thread: '+(S.thr?'AAA (2.5x Eng / 1.5x Heat)':'Indie (1x Eng / 1x Heat)');
+ $('#ot').style.display=S.m[11]&&!v?'':'none';$('#ot').textContent='Spend 2 Obs for 2x Eng: '+(S.useObsForResearch?'On':'Off');
+ $('#rt').style.display=S.m[15]?'':'none';$('#rt').textContent='Attach Receipts (2 Rec for 1.5x Eng): '+(S.useRec?'On':'Off');
+ bn('ban',v);bn('ban3',S.era3);bn('ban4',S.era4);
+ $('#dp').style.display=v&&!E3()?'':'none';$('#pp').style.display=S.m[18]?'':'none';
+ $('#pr').textContent=(arm2?'Confirm? ':'')+`Prestige Reset: +${pend()} Followers`;
+ {const gm=1.8*(1+.3*S.fv[0]+.15*S.tb),pp=pend(),nx=Math.ceil(1e4*Math.pow((pp-Math.floor(S.pf||0)+1)/gm,1/.62));$('#pnx').textContent=`Pending: +${pp} Followers. Next one at ${nx.toLocaleString('en-US')} Eng this run (now ${Math.floor(S.tot).toLocaleString('en-US')}). Each Follower is +2% Eng for good.`}
+ upd(UP,S.u,'u','Obs',S.pu);upd(DU,S.d,'d','Rec',S.pd);upd(FU,S.fv,'z','Fol');
+ $('#fs').style.display=S.pc>=1?'':'none';
+ const g=$('#eg');g.style.display=S.era3&&S.hide?'none':'';$('#egs').textContent=`Requires 60 Lifetime Followers (${nf(S.lf)}/60). Buying it starts Era 3: The Callout right away. Lifetime Followers carry over as Awareness, boosting Era 3 Clout and Outrage Fuel.`;$('#egc').textContent=S.era3?'Unlocked':'Buy 25 Fol';g.disabled=!!S.era3||S.lf<60||S.fol<25;
+ const al=S.m.slice(0,19).every(x=>x);$('#tbb').style.display=al?'':'none';$('#tbl').textContent='Lv '+S.tb;$('#tbc').textContent='Buy '+nf(tbc())+' Eng';$('#tbk').disabled=S.eng<tbc();
+ MS.forEach((m,i)=>{$('#ml'+i).style.display=(i>=12&&!v)||(S.hide&&S.m[i])?'none':'';$('#ml'+i).className='row m'+(S.m[i]?' d':'');const b=$('#mb'+i);b.textContent=S.m[i]?'Owned':'Buy '+nf(m[0])+(MR[i]?' + '+nf(MR[i])+' Rec':'');b.disabled=!!S.m[i]||S.eng<m[0]||S.rec<(MR[i]||0)})
+ ui3();ui4();ui5()}
+const R={e:0,h:0},hs=()=>S.h[0]+(S.m[10]?S.h[1]+(S.m[13]?S.h[2]:0):0);let snap={e:0,h:0},acc=0,last=performance.now(),as=0;
+let earnedEngWindow=0;
+function resetRates(){earnedEngWindow=0;R.e=0;R.h=0;acc=0;snap={e:S.gain,h:hs()}}
+// ===================== ERA 5: The Automated Slop Singularity =====================
+const G5={lk:1,ld:.01/60,lb:.4,lm:.8,lr:2,d:20,co:2,cx:1.15,g:.15,s:.35,xs:120};
+const NI5=[{n:'Indie Callouts',m:1,c:1,ch:'SlopWatch'},{n:'AA Exposés',m:1.3,c:1.6,ch:'SlopWatch Exposés'},{n:'AAA Outrage',m:1.7,c:2.5,ch:'SLOPWATCH 24/7'},{n:'Reaction Videos',m:.45,c:.5,ch:'Slop Watch Reacts'}];
+const FM5=[0,.25,.5,.75,1],FMN=['Long-form','Mostly long','Mixed','Mostly Shorts','Shorts'];
+const SC5=[['Indie trailers',1.2,0],['Studio pages',1,0],['Other creators',1.6,15]];
+const UP5=[['Render Farm',3e4,1.55,'+10% video speed/lvl'],['Clickbait Engine',4e4,1.55,'+20% views/lvl'],['Ad Stack',5e4,1.6,'+15% ad money/lvl'],['Scraper Bots',6e4,1.6,'+10% Drama/Flags/lvl']];
+const L5=[{n:'Shorts',a:3e7,c:1e6,f:2e5,d:'Each niche gets a Long-form to Shorts slider. Auto-Expand buys channels for you.'},{n:'The Detector',a:3e8,c:2e7,f:4e7,d:'Flags replace Drama. Choose what the detector scans.'},{n:'Engagement Farm',a:15e8,c:2e8,f:3e8,d:'Buy viewers. Sliders and scan target run themselves; you set the format policy.'}];
+const TW5=['Global','Verified','Independent','Trusted','Official','Premium','Certified','Original','Human','Authentic'],TN5=['Network','Collective','Media','Studios','Alliance','Watch','Foundation','Report'];
+const SH5=['SLOP','SLOP?','AI SLOP','slop','SLOP!!','not art','SLOP (again)'],MD5=s=>[`${s}?? 😬`,`${s} is OVER`,`AI? ${s}`,`${s} exposed`,`why ${s}`,`${s} (we need to talk)`,`${s}: the receipts`,`${s} lied?`];
+NAMES.push('frame_by_frame','ACTUALLY_ALEX','pixelpurist','trailer_truther','no_preorders_ned','HonestGamer42','mod_please','kickstarter_kara','lore_goblin','speedrun_sam','backlog_beth','refund_randy','cel_shade_cel','fps_fran','wishlist_will','ThatOneCritic','indie_ian','gamedev_watch','quiet_lurker_9','cozy_corner_kim');
+var LGM=null;
+const RNG=a=>a[Math.random()*a.length|0];
+const GA=['Hollow','Ember','Lantern','Starfall','Moss','Paper','Iron','Velvet','Neon','Quiet','Glass','Ashen','Copper','Tidal','Winter','Feral','Lucky','Static','Crimson','Little','Last','Sunken','Gilded','Wandering','Clockwork','Pale','Wild','Echo','Salt','Thorn','Hidden','Broken','Distant','Golden'];
+const GB=['Harbor','Saga','Tactics','Garden','Kingdom','Requiem','Drift','Odyssey','Keeper','Frontier','Courier','Bloom','Engine','Hearts','Protocol','Caverns','Orchard','Legacy','Rush','Lullaby','Siege','Tides','Outpost','Ballad','Dungeon','Valley','Circuit','Ascent','Lighthouse','Bakery'];
+const GS=[' 2',' II',': Remastered',': Origins',' Online',' Deluxe',": Director's Cut",' Zero',' Reborn',' Tycoon',' Simulator',' Survivors',' Legends',' (Early Access)'];
+function GN(){return RNG(GA)+' '+RNG(GB)+(Math.random()<.35?RNG(GS):'')}
+const SA=['Mossbyte','Duskfern','Hearthwick','Brightkeep','Owlbear','Tinpot','Kettle','Lowtide','Bramble','Cinder','Wobble','Pinecone','Driftwood','Lamplight','Saltmarsh','Quillfire','Two Moons','Blue Heron','Paper Crane','Half Orange','Snailmail','Rainbarrel','Small Hours','Tumbleweed','Starling','Little Anvil'];
+const SB=['Games','Studio','Interactive','Works','Collective','Entertainment','Labs','Softworks','Digital','Forge'];
+function SNG(){return RNG(SA)+' '+RNG(SB)}
+S0.push('Really nice reveal. The color palette in the night scenes is gorgeous, and the small animation on the menu screen made me smile. Looking forward to the demo.','Thanks for putting this out. The sound design does a lot of work here; the footsteps on wood especially. Would love to know how long the campaign is.');
+S1.push('Cute trailer! The main character has a lot of personality.','Music slaps. Wishlisted.','Looks fun. Is there co-op?','Nice to see a small team shipping something this polished.');
+S3.push('Small note: the logo appears for 4 seconds, which is about 3 seconds longer than industry best practice.','I do not want to be negative, but the trailer music is louder than the dialogue, which is a common beginner mistake.','For the developers: please add a release window. Trailers without dates tend to perform poorly, and I say this as a fan.');
+S4.push('I have now rewatched this eleven times and compiled my notes below, which the team is welcome to use for free.','It is honestly a little concerning that nobody on a team this size noticed the frame drop at 1:12. I noticed it on the first watch.','Not to be that person, but as someone who has studied game trailers extensively, this one falls into every trap I warned about last month.');
+E1.push('Why does the character have the same idle animation as the merchant? Just asking.','Has anyone checked whether the font in the logo is properly licensed? Not accusing, just thorough.','Is it just me, or does the water look slightly too good for a team this small?','Curious why the trailer cuts away right before the character opens their mouth. Probably nothing.');
+BUL.push('Why are there no hands in the first twenty seconds?','Has anyone counted the windows on that building twice?','Who approved the clouds moving in two directions?','Why does the dev account only have 12 followers?');
+C1.push('Friendly reminder that wishlisting is a form of endorsement. Please wait until the studio shows their process.','Before you buy: ask the developers for a timelapse. Honest studios will have one ready.');
+W1.push('If you bought this, it is not too late to refund it and stand with real artists.','I have been in this community for years and I have never been this disappointed in a trailer.');
+SH5.push('SLOP CONFIRMED','ai??','SLOP (part 900)','not even trying','AI ART 🤮','another one');
+
+const e5def=e4=>({aud:Math.max(1e7,e4?e4.subs:1e7),hum:Math.max(1e7,e4?e4.subs:1e7),cash:e4?e4.cash:0,fuel:e4?e4.drama:0,risk:e4?e4.risk:0,demon:e4?e4.demon:0,
+ ch:[1,0,0,0],fm:[0,0,0,0],acc:[0,0,0,0],up:[0,0,0,0],ly:[0,0,0],sc:1,farm:0,ax:1,lg:0,rb:0,peak:0,vid:0,algo:null,algoT:0,hcT:300,hc:null,fdT:0,ret:0,fr:1,over:0,bi:-1,bk:0,bs:.25,loy:Math.max(1e7,e4?e4.subs:1e7)*.5,fp:0});
+const X=()=>S.e5;
+function enter5(){S.e5=e5def(S.e4);S.era=5;S.feed=[];feedDirty=1;S.log.push({name:'ERA 5: Content Pipeline online ('+nf(S.e5.aud)+' audience)',cost:'',time:fmt(S.tgs)});save(1)}
+const mil5=()=>{const k=Math.max(0,Math.floor(Math.log10(X().aud))-7);return k};
+const algoM=(j,f)=>{const a=X().algo;if(!a)return 1;const b=f<.4?0:f>.6?2:1;return (a.fn==j?2:a.pn==j?.5:1)*(a.ff==b?2:a.pf==b?.5:1)};
+const sat5=j=>{const e=X();return 1/(1+.15*Math.max(0,e.ch[j]-1)*(1+2*e.fm[j]))};
+const dur5=j=>Math.max(1,G5.d*(1-.92*X().fm[j])/(1+.1*X().up[0]));
+const val5=j=>{const e=X(),f=e.fm[j];return tgm()*(1+.03*(e.mr||0))*8000*Math.pow(e.aud/1e5,.8)*NI5[j].m*sat5(j)*(1-.8*f)*(1+.2*e.up[1])*algoM(j,f)*(1+e.lg)*Math.pow(1.1,mil5())*(1+1.5*e.farm)};
+const need5=j=>100*(X().aud/1e5)*(1-.8*X().fm[j])*Math.max(1,NI5[j].m)*Math.pow(1.1,mil5());
+const scan5=()=>{const e=X();return e.ly[1]?SC5[e.sc]:['Legion',1,0]};
+const fprod5=()=>{const e=X(),a=e.algo;return 1.5e-4*e.aud*Math.pow(1.1,mil5())*(1+.3*nCh())*(1+.1*Math.min(20,e.up[3]))*scan5()[1]*(e.ly[1]&&a?(a.fs==e.sc?2:a.ps==e.sc?.5:1):1)};
+const chc5=j=>{const e=X();return Math.floor(2e4*NI5[j].c*Math.pow(G5.co,e.ch[j])*Math.pow(G5.cx,Math.max(0,e.ch.reduce((a,b)=>a+b,0)-1)))};
+function rate5(j,c){const e=X(),o=e.ch[j];e.ch[j]=c;const n=c/dur5(j),v=val5(j)*(.25+.75*e.fr)*[1,1.3,1.75,1][band5()]*n,r=[v*G5.g*Math.pow(1e5/e.aud,G5.s),v/1000*4*(1+.15*e.up[2])*(1+.5*e.farm)/(1+1.5*e.farm)*(e.demon?.25:1)*(G5.lb+G5.lm*loy5()),n*need5(j),fprod5()];e.ch[j]=o;return r}
+const loy5=()=>{const e=X();return Math.min(1,(e.loy||0)/e.aud)};
+const dem5=()=>{const e=X();let d=0;for(let j=0;j<4;j++)if(e.ch[j])d+=e.ch[j]/dur5(j)*need5(j);return d};
+const upc5=i=>Math.floor(UP5[i][1]*Math.pow(UP5[i][2],X().up[i]));
+const band5=()=>{const e=X();return e.demon?3:e.risk>=80?2:e.risk>=50?1:0};
+const nCh=()=>X().ch.reduce((a,b)=>a+b,0);
+function bestFm5(j){let b=0,bv=-1;FM5.forEach((f,i)=>{const e=X(),o=e.fm[j];e.fm[j]=f;const v=val5(j)/dur5(j);e.fm[j]=o;if(v>bv){bv=v;b=f}});return b}
+function title5(j){const e=X(),f=e.fm[j],w=TW5,s=Math.random()<.5?GN():SNG();
+ if(f>.6&&Math.random()<.7)return SH5[Math.random()*SH5.length|0];if(f>.3){const p=MD5(s);return p[Math.random()*p.length|0]}
+ const p=VT1(s);return p[Math.random()*p.length|0]}
+function newAlgo(){const e=X(),r=n=>Math.random()*n|0;let fn=r(4),pn=r(4);while(pn==fn)pn=r(4);let ff=r(3),pf=r(3);while(pf==ff)pf=r(3);let fs=r(3),ps=r(3);while(ps==fs)ps=r(3);
+ e.algo={fn,pn,ff,pf,fs,ps};e.algoT=1500;const B=['long-form','mixed','Shorts'];
+ pushFeed(`<b>Platform update:</b> the algorithm now favors ${NI5[fn].n} and ${B[ff]} videos, and deprioritizes ${NI5[pn].n} and ${B[pf]} content. Detection partners: ${SC5[fs][0]} prioritized.`,0,'news');
+ S.log.push({name:'[ALGORITHM UPDATE] + '+NI5[fn].n+' / '+B[ff],cost:'',time:fmt(S.tgs)})}
+function tick5(dt){const e=X();if(!e||e.over)return;
+ e.xr=Math.max(0,(e.xr||0)-dt/120);e.risk=Math.max(0,e.risk-(.1+.004*e.risk)*(1+G5.lr*loy5())*dt+(scan5()[2]+30*e.farm)/60*dt);if(e.risk>=100){e.risk=100;if(!e.demon){e.demon=1;S.log.push({name:'[DEMONETIZED] Ad Risk hit 100',cost:'',time:fmt(S.tgs)})}}if(e.demon&&e.risk<50)e.demon=0;
+ // automation from layers
+ if(e.ly[2]){for(let j=0;j<4;j++)if(e.ch[j]){const b=bestFm5(j);e.fm[j]=e.fp==2?0:e.fp==1?Math.min(.5,b):b}if(e.algo){if(e.algo.fs!=2)e.sc=e.algo.fs;else if(e.sc==2&&e.risk>=70)e.sc=1;else if(e.sc!=2&&e.risk<50)e.sc=2}else if(e.risk>=70&&e.sc==2)e.sc=1}
+ if(e.ly[0]&&e.ax){const room=fprod5()*(1-bsh5())-dem5();let b=-1,bs=0;for(let j=0;j<4;j++){const c=chc5(j),o=e.ch[j],ov=o?val5(j)/dur5(j)*o:0;e.ch[j]++;const v=val5(j)/dur5(j)*e.ch[j];e.ch[j]=o;const s=(v-ov)/c;if(c<=e.cash-resC5()&&need5(j)/dur5(j)<=room&&s>bs){bs=s;b=j}}if(b>=0)buyCh5(b,1);e.axw=b<0&&room<=0}
+ // Drama / Flags supply vs demand
+ let dem=0;for(let j=0;j<4;j++)if(e.ch[j])dem+=e.ch[j]/dur5(j)*need5(j);
+ const pr0=fprod5(),sv=bsh5()*pr0,pr=pr0-sv;let ff=1;if(dem>0){const avail=pr+e.fuel/dt;ff=Math.min(1,avail/dem)}
+ e.fuel=Math.max(0,e.fuel+(pr-dem*ff)*dt);bld5(sv*dt);e.fr=ff;
+ if(e.loy===undefined)e.loy=.5*Math.min(e.hum,e.aud);const dm=e.demon?.25:1,LM=G5.lb+G5.lm*loy5();let g=0,$$=0,vv=0,lg=0;
+ for(let j=0;j<4;j++){if(!e.ch[j])continue;const n=e.ch[j]*dt/dur5(j),v=val5(j)*(.25+.75*ff)*[1,1.3,1.75,1][band5()];vv+=v*n;
+  $$+=v*n/1000*4*(1+.15*e.up[2])*(1+.5*e.farm)/(1+1.5*e.farm)*dm*LM;const gg=v*n*G5.g*Math.pow(1e5/e.aud,G5.s);g+=gg;lg+=gg*(1-e.fm[j])/(1+1.5*e.farm);e.acc[j]+=n}
+ e.cash+=$$;e.aud+=g;e.loy=Math.min(e.hum,((e.loy||0)+lg*G5.lk)*(1-G5.ld*dt));e.hum+=g/(1+1.5*e.farm);e.hum=Math.max(0,e.hum*(1-.0002*e.farm*dt));e.peak=Math.max(e.peak,e.aud);
+ const nv=e.acc.reduce((a,b)=>a+Math.floor(b),0);e.vid+=nv;S.posts+=nv;
+ e.fdT-=dt;if(e.fdT<=0&&nv>=0){e.fdT=6;let j=-1,m=0;for(let k=0;k<4;k++)if(e.acc[k]>m){m=e.acc[k];j=k}
+  if(j>=0&&m>=1){const k=Math.floor(m);pushFeed(`<b>${title5(j)}</b><br><small>${NI5[j].ch}${k>1?' &middot; +'+(k-1)+' more uploads':''}</small>`,$$*6,'Ad Revenue');
+   if(Math.random()<.3*e.hum/e.aud)pushFeed(VC[Math.random()*VC.length|0],0,'')}}
+ e.acc=e.acc.map(a=>a-Math.floor(a));
+ // the human comment
+ if(e.ly[1]){if(e.hc&&S.tgs>e.hc){S.feed=S.feed.filter(p=>p.l!=='human');feedDirty=1;e.hc=null}
+  e.hcT-=dt;if(e.hcT<=0){e.hcT=180+Math.random()*300;pushFeed(S0[Math.random()*S0.length|0],0,'human');e.hc=S.tgs+1.2}}
+ // layers
+ if(e.ly[2]&&!e.algo)newAlgo();if(e.algo){e.algoT-=dt;if(e.algoT<=0)newAlgo()}
+ const k=mil5();if(k>(e.mk||0)){e.mk=k;S.log.push({name:'[MILESTONE] '+nf(Math.pow(10,k+7))+' audience: '+netName5(),cost:'+10% everything',time:fmt(S.tgs)})}}
+const resL5=()=>{const e=X(),i=e.ly.indexOf(0);return i>=0&&e.aud>=L5[i].a?L5[i]:null};
+const resC5=()=>{const l=resL5();return l&&!(X().bi>=0)?l.c:0},resF5=()=>0,bsh5=()=>X().bi>=0?(X().bs||.25):0;
+function bld5(x){const e=X();if(!(e.bi>=0))return;e.bk+=x;const l=L5[e.bi];if(e.bk>=l.f){e.fuel+=e.bk-l.f;e.ly[e.bi]=1;S.log.push({name:'[LAYER] '+l.n+' online',cost:nf(l.f)+(e.bi>1?' Flags':' Drama'),time:fmt(S.tgs)});if(e.bi==1)pushFeed('Detector online. Scanning for AI content.',0,'news');e.bi=-1;e.bk=0}}
+function netName5(){const k=X().mk||0;return k<1?'SlopWatch':`The ${TW5[(k-1)%TW5.length]} ${k>TW5.length?TW5[(k*3)%TW5.length]+' ':''}${TN5[(k-1)%TN5.length]}`}
+function buyCh5(j,auto){const e=X(),c=chc5(j);if(e.cash<c||(auto&&e.cash-resC5()<c))return;e.cash-=c;e.ch[j]++;S.log.push({name:'Channel'+(auto?' (auto)':'')+': '+NI5[j].n+' #'+e.ch[j],cost:'$'+nf(c),time:fmt(S.tgs)})}
+function buyAll5(){const e=X();for(let k=0;k<500;k++){let b=-1,bc=Infinity;for(let i=0;i<4;i++){if(i==3&&e.up[3]>=20)continue;const c=upc5(i);if(c<bc){bc=c;b=i}}if(b<0||e.cash-resC5()<bc)break;buyUp5(b)}}
+function buyUp5(i){const e=X(),c=upc5(i);if(e.cash<c||(i==3&&e.up[3]>=20))return;e.cash-=c;e.up[i]++;if(!window.QUIET5)S.log.push({name:'Upgrade: '+UP5[i][0]+' Lv '+e.up[i],cost:'$'+nf(c),time:fmt(S.tgs)})}
+function buyL5(i){const e=X(),l=L5[i];if(e.ly[i]||e.bi>=0||(i&&!e.ly[i-1])||e.aud<l.a||e.cash<l.c)return;e.cash-=l.c;e.bi=i;e.bk=0;e.bs=e.bs||.25;S.log.push({name:'[BUILD] Started '+l.n,cost:'$'+nf(l.c),time:fmt(S.tgs)});const t=Math.min(e.fuel,l.f);e.fuel-=t;bld5(t)}
+function share5(){const e=X(),o=[.1,.25,.5];e.bs=o[(o.indexOf(e.bs)+1)%3]}
+function expand5(){const e=X();if(!e.ly[1]||nCh()<2)return;let j=3;while(j>=0&&!e.ch[j])j--;e.ch[j]--;e.ret++;const b=fprod5()*G5.xs*Math.pow(.6,e.xr||0);e.xr=(e.xr||0)+1;if(e.bi>=0)bld5(b);else e.fuel+=b;pushFeed(`Detector flagged ${NI5[j].ch} for AI-generated content. Channel removed.`,0,'news');S.log.push({name:'Expand Scan Scope: '+NI5[j].ch+' retired',cost:'+'+nf(b)+' Flags',time:fmt(S.tgs)})}
+function rebrand5(){const e=X();if(e.aud<1e10)return;au5n=0;au5t=0;mrN=0;mrT=0;const lg=e.lg+.5*Math.log10(e.peak/1e9),rb=e.rb+1,ly=e.ly.slice(),mk=0;
+ S.log.push({name:'REBRAND #'+rb+' (peak '+nf(e.peak)+' audience, Legacy x'+(1+lg).toFixed(2)+')',cost:'',time:fmt(S.tgs)});
+ S.e5=Object.assign(e5def(null),{lg,rb,ly,hum:1e7*Math.min(1,e.hum/e.aud),loy:1e7*.5*Math.min(1,(e.loy||0)/e.aud),sc:e.sc,algo:e.algo,algoT:e.algoT,ret:e.ret,vid:e.vid});S.feed=[];pushFeed('New channel, same mission. Thank you for subscribing.',0,'news')}
+function logOff5(){const e=X();e.over=1;$('#x5b').innerHTML=`<div class="row"><div class="rl">Posts written and videos uploaded</div><b>${nf(S.posts)}</b></div><div class="row"><div class="rl">Trailers watched</div><b>${nf(S.tw||0)}</b></div><div class="row"><div class="rl">Studios that apologized</div><b>${nf((S.e4?S.e4.fr.reduce((a,f)=>a+f.lv-1,0):0)+S.lv.reduce((a,x)=>a+x-1,0))}</b></div><div class="row"><div class="rl">Own channels flagged</div><b>${nf(e.ret)}</b></div><div class="row"><div class="rl">Audience</div><b>${nf(e.aud)}</b></div><div class="row"><div class="rl">Humans in your audience</div><b>${nf(e.hum)}</b></div><div class="row"><div class="rl">Time played</div><b>${fmt(S.tgs)}</b></div>`;$('#x5').style.display='block';S.log.push({name:'LOGGED OFF',cost:'',time:fmt(S.tgs)});save(1)}
+$('#x5r').onclick=ev=>{ev.preventDefault();X().over=0;$('#x5').style.display='none';S.log.push({name:'Logged back in',cost:'',time:fmt(S.tgs)})};
+$('#n5l').innerHTML=NI5.map((x,j)=>`<div class="tc" id="n5w${j}"><b>${x.n}</b> <span id="n5i${j}" style="color:var(--mu);font-size:11px"></span><div class="bar"><div id="n5b${j}"></div></div><div class="r"><span id="n5f${j}w">Format <b id="n5f${j}"></b> <button id="n5fm${j}">&lt;</button> <button id="n5fp${j}">&gt;</button></span><button id="n5c${j}"></button></div></div>`).join('');
+NI5.forEach((_,j)=>{$('#n5c'+j).onclick=()=>buyCh5(j);$('#n5fm'+j).onclick=()=>{const e=X();e.fm[j]=Math.max(0,e.fm[j]-.25)};$('#n5fp'+j).onclick=()=>{const e=X();e.fm[j]=Math.min(1,e.fm[j]+.25)}});
+$('#n5x').innerHTML='<button id="n5a"></button> <button id="n5p"></button>';$('#n5a').onclick=()=>X().ax^=1;$('#n5p').onclick=()=>{const e=X();e.fp=((e.fp||0)+1)%3};
+$('#d5s').innerHTML=SC5.map(s=>`<option>${s[0]} (${s[1]}x Flags${s[2]?', +'+s[2]+' Ad Risk/min':''})</option>`).join('');$('#d5s').onchange=ev=>X().sc=ev.target.selectedIndex;$('#d5x').onclick=expand5;
+$('#f5m').onclick=()=>{const e=X();e.farm=Math.max(0,e.farm-.25)};$('#f5p').onclick=()=>{const e=X();e.farm=Math.min(1,e.farm+.25)};
+$('#u5l').innerHTML=UP5.map((u,i)=>`<div class="row"><div class="rl"><b>${u[0]}</b> <small id="u5v${i}"></small><br><small>${u[3]}</small></div><button class="rb" id="u5b${i}"></button></div>`).join('');UP5.forEach((_,i)=>$('#u5b'+i).onclick=()=>buyUp5(i));
+$('#l5l').innerHTML=L5.map((l,i)=>`<li class="row m" id="l5w${i}"><div class="rl"><b>Layer ${i+2}: ${l.n}</b><br><small>${l.d}</small></div><span><button class="rb" id="l5s${i}" style="display:none"></button> <button class="rb" id="l5b${i}"></button></span></li>`).join('');L5.forEach((_,i)=>{$('#l5b'+i).onclick=()=>buyL5(i);$('#l5s'+i).onclick=share5});
+$('#g5r').innerHTML='<button id="g5b"></button> <button id="g5o">Log Off</button>';$('#g5b').onclick=rebrand5;$('#g5o').onclick=logOff5;
+$('#j5').onclick=()=>{if(!DBG)return;S=Object.assign(def(),{era:3,era3:1,era4:1,lf:12000,hct:8,tgs:S.tgs,log:S.log});enter4();S.e4.subs=15e6;S.e4.cash=5e5;enter5();resetRates();drawFeed()};
+function ui5(){const on=S.era===5;['p5e','p5n','p5u','p5l','p5k','a5','m5','f5'].forEach(id=>$('#'+id).style.display=on?'':'none');if(!on){['p5d','p5f'].forEach(id=>$('#'+id).style.display='none');return}
+ const e=X();['e4s','e4f','e4u','e4m','a4','m4','dr4w'].forEach(id=>$('#'+id).style.display='none');ALL4.forEach(id=>$('#'+id).style.display='none');['ew','ow','rcw','nw','flw','a3','f3','c3','ban','ban3','ban4'].forEach(id=>$('#'+id).style.display='none');
+ if(e.over&&$('#x5').style.display!='block')logOff5();
+ $('#era').textContent='Era 5';$('#fdh').textContent='Network Feed';const fl=e.ly[1]?'Flags':'Drama';
+ $('#au5').textContent=nf(e.aud);$('#hu5').textContent=`(Humans ${nf(e.hum)})`;$('#cs5').textContent='$'+nf(e.cash);$('#fl5n').textContent=fl;$('#fl5').textContent=nf(e.fuel);
+ $('#p5d').style.display=e.ly[1]?'':'none';$('#p5f').style.display=e.ly[2]?'':'none';
+ $('#n5s').textContent=`${nCh()} channels | ${nf(e.vid)} videos | Loyal viewers ${nf(e.loy||0)} (${Math.round(loy5()*100)}% of audience: ad rate x${(G5.lb+G5.lm*loy5()).toFixed(2)}) | ${fl} supply covers ${Math.round(e.fr*100)}% of demand (${nf(fprod5())}/s made, ${nf(dem5())}/s used)${e.bi>=0?' | Building '+L5[e.bi].n+': '+Math.floor(100*e.bk/L5[e.bi].f)+'%, '+Math.round(e.bs*100)+'% of '+fl+' diverted':resL5()?' | Saving $'+nf(resC5())+' to start '+resL5().n:''}`;
+ NI5.forEach((x,j)=>{const R=rate5(j,e.ch[j]),R1=rate5(j,e.ch[j]+1);$('#n5i'+j).textContent=e.ch[j]?`${e.ch[j]} ch | ${dur5(j).toFixed(1)}s/video | saturation ${Math.round((1-sat5(j))*100)}% | +${nf(R[0])} aud/s, +$${nf(R[1])}/s, uses ${nf(R[2])} ${fl}/s${e.algo?(e.algo.fn==j?' | FAVORED':e.algo.pn==j?' | DEPRIORITIZED':''):''}`:'no channels';
+  $('#n5b'+j).style.width=Math.min(100,e.acc[j]*100)+'%';$('#n5f'+j+'w').style.display=e.ly[0]?'':'none';$('#n5f'+j).textContent=FMN[FM5.indexOf(e.fm[j])];$('#n5fm'+j).disabled=!!e.ly[2]||e.fm[j]<=0;$('#n5fp'+j).disabled=!!e.ly[2]||e.fm[j]>=1;
+  const c=chc5(j),nd=(R1[3]-R[3])-(R1[2]-R[2]),ht='+1 channel $'+nf(c)+`<br><small>+${nf(R1[0]-R[0])} aud/s, +$${nf(R1[1]-R[1])}/s, ${fl} ${nd>=0?'+':'-'}${nf(Math.abs(nd))}/s</small>`;if($('#n5c'+j).innerHTML!==ht)$('#n5c'+j).innerHTML=ht;$('#n5c'+j).disabled=e.cash<c});
+ $('#n5a').style.display=e.ly[0]?'':'none';$('#n5p').style.display=e.ly[2]?'':'none';$('#n5p').textContent='Format policy: '+['Max audience','Balanced','Loyal (long-form)'][e.fp||0];$('#n5a').textContent='Auto-Expand: '+(e.ax?'On':'Off')+(e.ax&&e.axw?' waiting for more '+fl:'');
+ if($('#d5s').selectedIndex!=e.sc&&document.activeElement!==$('#d5s'))$('#d5s').selectedIndex=e.sc;$('#d5s').disabled=!!e.ly[2];$('#d5x').disabled=nCh()<2;
+ $('#f5v').textContent=Math.round(e.farm*100)+'%';$('#f5m').disabled=e.farm<=0;$('#f5p').disabled=e.farm>=1;
+ $('#k5b').style.width=e.risk+'%';$('#k5b').style.background=['#3a9a4a','#d08a00','#c33','#8a3a9a'][band5()];$('#k5t').innerHTML=`Ad Risk ${Math.floor(e.risk)}%<br><small style="color:var(--mu)">${['Advertiser Friendly (1x views)','Edgy (+30% views)','Controversial (+75% views)','Demonetized (ad money x0.25 until under 50)'][band5()]}</small>`;
+ UP5.forEach((u,i)=>{const c=upc5(i),mx=i==3&&e.up[3]>=20;$('#u5v'+i).textContent='Lv '+e.up[i]+(i==3?'/20':'');$('#u5b'+i).textContent=mx?'MAX':'Buy $'+nf(c);$('#u5b'+i).disabled=mx||e.cash<c});
+ L5.forEach((l,i)=>{const b=$('#l5b'+i),o=e.ly[i];$('#l5w'+i).className='row m'+(o?' d':'');$('#l5w'+i).style.display=(o&&S.hide)||!(o||e.bi==i||(e.aud>=l.a&&(!i||e.ly[i-1])))?'none':'';const bg=e.bi==i,s=$('#l5s'+i);s.style.display=bg?'':'none';s.textContent='Divert '+Math.round((e.bs||.25)*100)+'%';s.title='Share of '+(i>1?'Flags':'Drama')+' supply that goes to this build';b.textContent=o?'Online':bg?'Building '+Math.floor(100*e.bk/l.f)+'%':'Start build: $'+nf(l.c)+', then '+nf(l.f)+' '+(i>1?'Flags':'Drama');b.disabled=!!o||bg||e.bi>=0||(i&&!e.ly[i-1])||e.aud<l.a||e.cash<l.c});
+ const a=e.algo,B=['Long-form','Mixed','Shorts'],nl=e.ly.indexOf(0),ng=nl>=0?`<b>Next goal:</b> ${L5[nl].n} at ${nf(L5[nl].a)} audience, $${nf(L5[nl].c)} + ${nf(L5[nl].f)} ${nl>1?'Flags':'Drama'}<br>`:e.aud<1e10?'<b>Next goal:</b> Rebrand unlocks at 10B audience<br>':'';$('#g5a').innerHTML=ng+`<b>${netName5()}</b> &middot; next milestone at ${nf(Math.pow(10,Math.max(8,Math.floor(Math.log10(e.aud))+1)))} audience (+10% each, ${e.mk||0} so far)${e.lg?' &middot; Legacy x'+(1+e.lg).toFixed(2):''}<br>`+(a?`Favored: <b>${NI5[a.fn].n}</b>, <b>${B[a.ff]}</b>, scanning <b>${SC5[a.fs][0]}</b> &middot; Deprioritized: ${NI5[a.pn].n}, ${B[a.pf]} &middot; Next update in ${fmt(e.algoT)}`:'<small style="color:var(--mu)">Algorithm Updates begin with the Engagement Farm.</small>');
+ $('#g5b').disabled=e.aud<1e10;$('#g5r').style.display=e.ly[2]?'':'none';$('#g5b').textContent=e.aud<1e10?'Rebrand':`Rebrand (Legacy x${(1+e.lg).toFixed(2)} -> x${(1+e.lg+.5*Math.log10(Math.max(e.peak,1e9)/1e9)).toFixed(2)})`;$('#g5o').disabled=!e.ly[2];$('#g5o').textContent='Log Off'}
+const OFFCAP=8*3600;
+$('#u5all').onclick=()=>{if(S.era!==5)return;const e=X(),b=e.up.slice();window.QUIET5=1;buyAll5();window.QUIET5=0;const n=e.up.reduce((a,x,i)=>a+x-b[i],0);if(n)S.log.push({name:'Buy all: '+n+' Pipeline upgrades (Render '+e.up[0]+', Clickbait '+e.up[1]+', Ad Stack '+e.up[2]+', Scrapers '+e.up[3]+')',cost:'',time:fmt(S.tgs)})};let wall=0;
+function catchUp(ms){if(ms/1000>=OFFCAP)S.stat.wc=1;let s=Math.min(ms/1000,OFFCAP);const tot=s;if(s<2)return;while(s>0){const d=Math.min(1,s);step(d);S.tgs+=d;s-=d}S.log.push({name:'[OFFLINE] Caught up '+fmt(tot)+' away'+(ms/1000>OFFCAP?' (capped at 8h)':''),cost:'',time:fmt(S.tgs)});resetRates();feedDirty=1;flash('Welcome back: '+fmt(tot)+' of progress');save(1)}
+function loop(now){const w=Date.now();if(wall&&w-wall>2000)catchUp(w-wall);wall=w;const rd=Math.min(.25,(now-last)/1000);last=now;const dt=rd*speed;
+ if(dt>0){step(dt);S.tgs+=dt;acc+=dt;
+  if(acc>=1){R.e+=(earnedEngWindow/acc-R.e)*.2;earnedEngWindow=0;R.h+=((hs()-snap.h)/acc-R.h)*.2;snap={e:S.gain,h:hs()};acc=0}}
+ as+=rd;if(as>=10){as=0;save(1)}
+ if(feedDirty&&performance.now()-lastFeedRenderTime>=1500)drawFeed();ui();requestAnimationFrame(loop)}
+// ===================== ERA 4: Video Essay channel =====================
+const E4GATE=12000,PH4=[['Cherry-Pick Clips',15],['Record Rant + Sponsor Read',25],['Thumbnail',10],['Upload',10]];
+const RC4=[['Jump Cuts',60,1.55,10,'-8% essay time/lvl'],['Red-Arrow Thumbnails',80,1.55,10,'+20% views/lvl'],['Mid-Roll Ad Slots',100,1.6,10,'+15% ad money/lvl, -3% subscriber gain/lvl'],['Community Tab Rallies',120,1.55,10,'+20% legion damage/lvl, +1 Ad Risk per minute of video/lvl'],['"IT\'S OVER" Titles',150,1.6,10,'+15% subscriber gain/lvl, +0.5 Ad Risk per minute of video/lvl']];
+const FT4=[{n:'Showcase Fest indies',hp:400,dr:1,pay:'Drama burst'},{n:'Crowdfunded AA',hp:3000,dr:.8,pay:'No-AI Pledge (+3% subscriber gain each)'},{n:'AAA live-service',hp:20000,dr:.6,pay:'Ad Revenue lump'}];
+const SN4=[['Pixel Hollow','Mossbyte','Tiny Lantern Games','Duskfern','Paper Kite Studio','Hearthwick','Lumen & Moth','Small Fox Interactive'],['Ironvale Collective','Starward Forge','Brightkeep','Northwind Works','Grand Cartographer','Ember Bay'],['Titanforge Entertainment','Omnivault','Apex Arc Games','Monolith Global','Ultracore','Vanguard Live']];
+const ST4=[['Just Raising Awareness',.7,.8,-5],['Protect Real Artists',1,1,8],['Zero Tolerance',1.5,1.3,20]];
+const UN4=[{s:15e4,n:'Content Calendar',d:'-15% essay time'},{s:2e5,n:'Discord Server',d:'Opens Front 2'},{s:28e4,n:'Editorial Stance',d:'Choose a channel stance'},{s:4e5,n:'Sponsor Read',d:'+$2 per 1,000 views'},{s:7e5,n:'Total Coverage',d:'Opens Front 3'},{s:1e6,n:'Monetization Partner',d:'Ad money x1.5'},
+ {s:14e5,n:'Script Assistant',c:15e4,dc:15e3,d:'-25% essay time, -15% views'},{s:2e6,n:'Thumbnail Generator',c:4e5,dc:25e3,d:'Thumbnail phase skipped, views x1.5'},{s:35e5,n:'Voice Enhancer',c:9e5,dc:5e4,d:'Essay time x0.7'},{s:6e6,n:'B-Roll Library',c:18e5,dc:8e4,d:'A second essay runs in parallel'},{s:1e7,n:'Content Pipeline',c:35e5,dc:15e4,d:'Starts Era 5: The Content Machine'}];
+const VT0=s=>[`The Truth About ${s} (They Hoped You Wouldn't Notice)`,`${s} Owes Artists an Apology`,`I Watched Every Trailer So You Don't Have To: ${s}`,`What ${s} Doesn't Want You to See`,`We Need to Talk About ${s}`],VT1=s=>[`${s}: EXPOSED`,`IT'S OVER for ${s}`,`${s} - The Full Story (Part 7)`,`${s} REACTS (they're not happy)`];
+const VC=['Finally someone said it.','Here before 1M.','This channel is the last honest place on the internet.','Watched the whole thing on 2x, worth it.','Great video as always.','Reported their store page. Done my part.'],VC2=['Is the narration a little different lately?','The thumbnails all kind of look the same now.','Did anyone else notice this one feels shorter?'];
+const e4def=lf=>({subs:1e5*Math.sqrt(Math.max(lf,E4GATE)/E4GATE),cash:0,drama:0,risk:0,demon:0,ln:[{p:0,t:0,on:0,used:0},{p:0,t:0,on:0,used:0}],st:1,stcd:0,fr:[0,1,2].map(i=>({hp:FT4[i].hp,lv:1,nm:SN4[i][0]})),sh:[100,0,0],pl:0,rp:[0,0,0,0,0],pn:0,un:UN4.map(()=>0),ess:0,lastG:500,f0:lf});
+const E=()=>S.e4,U4=n=>E().un[UN4.findIndex(u=>u.n==n)];
+const nfr4=()=>1+(U4('Discord Server')?1:0)+(U4('Total Coverage')?1:0);
+const cap4=()=>100*E().subs/1e5;
+const res4=()=>{const e=E(),i=UN4.findIndex((u,j)=>u.c&&!e.un[j]&&e.subs>=u.s);return i<0?{c:0,d:0,i:-1}:{c:UN4[i].c,d:UN4[i].dc,i}};
+const st4=()=>ST4[U4('Editorial Stance')?E().st:1];
+const ess4=()=>{const e=E();return 60*Math.pow(.92,e.rp[0])*(U4('Content Calendar')?.85:1)*(U4('Script Assistant')?.75:1)*(U4('Voice Enhancer')?.7:1)};
+const phD=p=>p==2&&U4('Thumbnail Generator')?0:ess4()*PH4[p][1]/60;
+const band4=()=>{const e=E();return e.demon?3:e.risk>=80?2:e.risk>=50?1:0};
+const c4=(U,l)=>Math.floor(U[1]*Math.pow(U[2],l)),pc4=()=>Math.floor(300*Math.pow(1.3,E().pn));
+function enter4(){const lf=S.lf;S.e4=e4def(lf);S.era=4;S.feed=[];feedDirty=1;$('#x4').style.display='none';
+ S.log.push({name:'ERA 4: Channel launched ('+nf(lf)+' Followers -> '+nf(S.e4.subs)+' Subscribers)',cost:'',time:fmt(S.tgs)});save(1)}
+function exitCard(){if(S.era>=4)return;const ex=S.lv.reduce((a,x)=>a+x-1,0),ago=S.twT?fmt(S.tgs-S.twT):'-',last=(S.feed[0]&&S.feed[0].tx)||'';
+ $('#x4b').innerHTML=`<div class="row"><div class="rl">Posts written</div><b>${nf(S.posts)}</b></div><div class="row"><div class="rl">Trailers watched</div><b>${nf(S.tw||0)}</b></div><div class="row"><div class="rl"><small>Last trailer watched</small></div><small>${ago} ago</small></div><div class="row"><div class="rl">Studios exposed</div><b>${nf(ex)}</b></div><div class="row"><div class="rl">Followers &rarr; Subscribers</div><b>${nf(S.lf)} &rarr; ${nf(1e5*Math.sqrt(Math.max(S.lf,E4GATE)/E4GATE))}</b></div><div style="margin-top:8px"><small style="color:var(--mu)">First post</small><div style="font-size:11px;margin:2px 0 6px">${S0[0]}</div><small style="color:var(--mu)">Latest post</small><div style="font-size:11px;margin-top:2px">${last}</div></div>`;
+ $('#x4').style.display='block'}
+function apology4(k){const e=E(),F=e.fr[k],T=FT4[k],old=F.nm;e.drama+=T.hp*.05*F.lv;e.subs*=1.005;let x='';
+ if(k==1){e.pl++;x=' They pledged to never use AI.'}if(k==2){const c=.02*e.subs*F.lv*(e.demon?.25:1);e.cash+=c;x=' Sponsors noticed: +$'+nf(c)+'.'}
+ F.lv++;F.hp=T.hp*Math.pow(1.6,F.lv-1);F.nm=F.lv<=SN4[k].length?SN4[k][F.lv-1]:SNG();if(Math.random()<.25)closure(old);
+ if(k>0||Math.random()<.2)pushFeed(`${old} posted a public apology.${x}`,0,'news')}
+function start4(L){const e=E(),r=res4(),cap=cap4();L.used=Math.min(cap,Math.max(0,e.drama-r.d));e.drama-=L.used;L.on=1;L.p=0;L.t=0}
+function upload4(L){const e=E(),b=band4(),dm=e.demon?.25:1;
+ const views=tgm()*8000*Math.pow(e.subs/1e5,.8)*(1+.2*e.rp[1])*(U4('Thumbnail Generator')?1.5:1)*(U4('Script Assistant')?.85:1)*[1,1.3,1.75,1][b]*(.25+.75*L.used/cap4());
+ const $$=(views/1000*4*(1+.15*e.rp[2])*(U4('Monetization Partner')?1.5:1)+(U4('Sponsor Read')?views/1000*2:0))*dm;
+ const g=views*.08*(1+.15*e.rp[4])*(1-.03*e.rp[2])*(1+.03*e.pl)*Math.pow(1e5/e.subs,.2);
+ e.cash+=$$;e.subs+=g;e.lastG=g;e.ess++;S.posts++;
+ e.risk=Math.max(0,e.risk+(st4()[3]+e.rp[3]+.5*e.rp[4])*ess4()/60/(U4('B-Roll Library')?2:1));if(e.risk>=100){e.risk=100;if(!e.demon){e.demon=1;S.log.push({name:'[DEMONETIZED] Ad Risk hit 100',cost:'',time:fmt(S.tgs)})}}
+ const k=Math.random()*nfr4()|0,s=e.fr[k].nm,pool=U4('Voice Enhancer')?VT1x(s):VT0x(s),tt=pool[Math.random()*pool.length|0];
+ pushFeed(`<b>${tt}</b><br><small>${nf(views)} views &middot; +${nf(g)} subscribers${e.demon?' &middot; limited ads':''}</small>`,$$,'Ad Revenue');
+ if(Math.random()<.35){const p=U4('Script Assistant')&&Math.random()<.25?VC2:VC;pushFeed(p[Math.random()*p.length|0],0,'')}}
+function tick4(dt){const e=E();if(!e)return;const nF=nfr4(),st=st4();
+ e.un.forEach((o,i)=>{const u=UN4[i];if(!o&&!u.c&&e.subs>=u.s){e.un[i]=1;S.log.push({name:'[UNLOCK] '+u.n+' ('+nf(u.s)+' subs)',cost:'',time:fmt(S.tgs)});pushFeed(UNF[i],0,'chan');if(u.n=='Discord Server')e.sh=[50,50,0];if(u.n=='Total Coverage')e.sh=[40,30,30]}});
+ e.stcd=Math.max(0,e.stcd-dt);e.risk=Math.max(0,e.risk-(.1+.004*e.risk)*dt);if(e.demon&&e.risk<50)e.demon=0;
+ for(let k=0;k<nF;k++){const d=e.subs*e.sh[k]/100/1000*st[1]*(1+.2*e.rp[3])*.5*dt;e.fr[k].hp-=d;e.drama+=d*.04*FT4[k].dr*st[2];let g=0;while(e.fr[k].hp<=0&&g++<20){const over=-e.fr[k].hp;apology4(k);e.fr[k].hp-=over}}
+ const nl=U4('B-Roll Library')?2:1;
+ for(let i=0;i<nl;i++){const L=e.ln[i];if(!L.on)start4(L);
+  L.t+=dt;let g=0;while(L.on&&g++<10){const d=phD(L.p);if(L.t<d)break;L.t-=d;if(L.p==3){upload4(L);L.on=0;L.p=0;L.t=0;start4(L)}else L.p++}}}
+function buyR4(i){const e=E(),U=RC4[i],c=c4(U,e.rp[i]);if(e.rp[i]>=U[3]||e.cash<c)return;e.cash-=c;e.rp[i]++;if(e.rp[i]>=U[3])S.log.push({name:'[MAXED] '+U[0],cost:'Lvl '+U[3],time:fmt(S.tgs)})}
+function buyP4(){const e=E(),c=pc4();if(e.cash-res4().c<c)return;e.cash-=c;e.pn++;e.subs+=Math.max(500,3*e.lastG)}
+function buyU4(i){const e=E(),u=UN4[i];if(e.un[i]||!u.c||e.subs<u.s||e.cash<u.c||e.drama<u.dc)return;e.cash-=u.c;e.drama-=u.dc;e.un[i]=1;S.log.push({name:u.n,cost:'$'+nf(u.c)+' + '+nf(u.dc)+' Drama',time:fmt(S.tgs)});pushFeed(UNF[i],0,'chan');
+ if(u.n=='Thumbnail Generator')e.ln.forEach(L=>{if(L.p==2)L.p=3});if(u.n=='Content Pipeline'){S.era5=1;S.log.push({name:'ERA 5 UNLOCKED',cost:'',time:fmt(S.tgs)});enter5()}}
+function shift4(k,d){const e=E(),nF=nfr4();if(nF<2)return;if(d>0){let j=-1;for(let x=0;x<nF;x++)if(x!=k&&e.sh[x]>=10&&(j<0||e.sh[x]>e.sh[j]))j=x;if(e.sh[k]>=100)return;if(idle4()>=10){e.sh[k]+=10;return}if(j<0)return;e.sh[j]-=10;e.sh[k]+=10}else{if(e.sh[k]<10)return;e.sh[k]-=10}}
+function idle4(){const e=E(),nF=nfr4();return 100-e.sh.slice(0,nF).reduce((a,b)=>a+b,0)}
+$('#e4ul').innerHTML=RC4.map((u,i)=>`<div class="row" id="r4w${i}"><div class="rl"><b>${u[0]}</b> <small id="r4l${i}"></small><br><small>${u[4]}</small></div><button class="rb" id="r4b${i}"></button></div>`).join('');
+RC4.forEach((_,i)=>$('#r4b'+i).onclick=()=>buyR4(i));
+$('#e4ml').innerHTML=UN4.map((u,i)=>`<li class="row m" id="u4w${i}"><div class="rl"><b>${u.n}</b> <small>at ${nf(u.s)} subscribers</small><br><small>${u.d}</small></div><button class="rb" id="u4b${i}"></button></li>`).join('');
+UN4.forEach((_,i)=>$('#u4b'+i).onclick=()=>buyU4(i));
+$('#e4fr').innerHTML=[0,1,2].map(k=>`<div class="tc" id="f4w${k}"><b>Front ${k+1}: ${FT4[k].n}</b><div id="f4i${k}" style="color:var(--mu);font-size:11px"></div><div class="bar"><div id="f4b${k}"></div></div><div class="r"><span>Legion share <b id="f4s${k}"></b></span><span><button id="f4m${k}">-10%</button> <button id="f4p${k}">+10%</button></span></div><small style="color:var(--mu)">Apology pays: ${FT4[k].pay}</small></div>`).join('');
+[0,1,2].forEach(k=>{$('#f4m'+k).onclick=()=>shift4(k,-1);$('#f4p'+k).onclick=()=>shift4(k,1)});
+$('#e4ss').innerHTML=ST4.map(s=>`<option>${s[0]} (${s[1]}x damage, ${s[2]}x Drama, ${s[3]>0?'+':''}${s[3]} Ad Risk per minute of video)</option>`).join('');
+$('#e4ss').onchange=ev=>{const e=E();if(e.stcd>0){ev.target.selectedIndex=e.st;return}e.st=ev.target.selectedIndex;e.stcd=60};
+$('#e4go').onclick=()=>{const L=E().ln[0];if(!L.on)start4(L)};$('#e4pb').onclick=buyP4;$('#x4go').onclick=enter4;
+$('#j4').onclick=()=>{if(!DBG)return;S=Object.assign(def(),{era:3,era3:1,era4:1,lf:12000,hct:8,tgs:S.tgs,log:S.log});enter4();resetRates();drawFeed()};
+const ALL4=['tpn','hpn','op','dp','kp','qp','rcp','emp','fs','pp','e3p'],RT4=['Advertiser Friendly (1x views)','Edgy (+30% views)','Controversial (+75% views; sponsor reads are now mobile game ads)','Demonetized (ad money x0.25 until under 50)'];
+function ui4(){const on=S.era===4;['e4s','e4f','e4u','e4m','a4','m4','dr4w'].forEach(id=>$('#'+id).style.display=on?'':'none');
+ if(S.era4&&S.era<4)enter4();
+ if(!on)return;const e=E();
+ ALL4.forEach(id=>$('#'+id).style.display='none');['ew','ow','rcw','nw','flw','a3','f3','c3','ban','ban3','ban4'].forEach(id=>$('#'+id).style.display='none');
+ $('#era').textContent='Era 4';$('#fdh').textContent='Channel Feed - Uploads & Comments';
+ $('#sb4').textContent=nf(e.subs);$('#cs4').textContent='$'+nf(e.cash);$('#dr4').textContent=nf(e.drama);
+ const nl=U4('B-Roll Library')?2:1,r=res4(),cap=cap4();
+ $('#e4ln').innerHTML=e.ln.slice(0,nl).map((L,i)=>{const d=phD(L.p)||1;return `<div class="tc"><b>Essay ${nl>1?'lane '+(i+1):''}</b><div class="bar"><div style="width:${L.on?Math.min(100,L.t/d*100):0}%"></div></div><div class="tp">${L.on?`${L.p+1}/4 ${PH4[L.p][0]} ${Math.max(0,d-L.t).toFixed(1)}s &middot; ${nf(L.used)} Drama`:'Idle'}</div></div>`}).join('');
+ const go=$('#e4go');go.style.display='none';
+ $('#e4dr').textContent=`Essay length ${ess4().toFixed(1)}s | Drama per essay: up to ${nf(cap)} (banked ${nf(e.drama)})${r.d?' | Saving '+nf(r.d)+' Drama and $'+nf(r.c)+' for '+UN4[r.i].n:''} | Essays published: ${nf(e.ess)}`;
+ $('#e4rk').style.width=e.risk+'%';$('#e4rk').style.background=['#3a9a4a','#d08a00','#c33','#8a3a9a'][band4()];$('#e4rt').innerHTML=`Ad Risk ${Math.floor(e.risk)}%<br><small style="color:var(--mu)">${RT4[band4()]}</small>`;
+ $('#e4st').style.display=U4('Editorial Stance')?'':'none';if($('#e4ss').selectedIndex!=e.st&&document.activeElement!==$('#e4ss'))$('#e4ss').selectedIndex=e.st;$('#e4sc').textContent=e.stcd>0?'change in '+Math.ceil(e.stcd)+'s':'';
+ const nF=nfr4();[0,1,2].forEach(k=>{$('#f4w'+k).style.display=k<nF?'':'none';if(k>=nF)return;const F=e.fr[k],mx=FT4[k].hp*Math.pow(1.6,F.lv-1);
+  $('#f4i'+k).textContent=`${F.nm} (Lv. ${F.lv}) | Reputation ${nf(Math.max(0,F.hp))} / ${nf(mx)}`;$('#f4b'+k).style.width=Math.max(0,F.hp/mx*100)+'%';$('#f4s'+k).textContent=e.sh[k]+'%';$('#f4m'+k).disabled=nF<2||e.sh[k]<10;$('#f4p'+k).disabled=nF<2||e.sh[k]>=100});
+ RC4.forEach((U,i)=>{const l=e.rp[i],mx=l>=U[3],c=c4(U,l);$('#r4l'+i).textContent=`Lv ${l}/${U[3]}`;$('#r4b'+i).textContent=mx?'MAX':'Buy $'+nf(c);$('#r4b'+i).disabled=mx||e.cash<c;$('#r4w'+i).style.display=mx&&S.hide?'none':''});
+ $('#e4pl').textContent='Lv '+e.pn;$('#e4pb').textContent='Buy $'+nf(pc4());$('#e4pb').disabled=e.cash-r.c<pc4();
+ UN4.forEach((u,i)=>{const o=e.un[i],b=$('#u4b'+i);$('#u4w'+i).className='row m'+(o?' d':'');$('#u4w'+i).style.display=o&&S.hide?'none':'';
+  b.textContent=o?'Unlocked':u.c?'Buy $'+nf(u.c)+' + '+nf(u.dc)+' Drama':'Auto at '+nf(u.s);b.classList.toggle('auto',!u.c&&!o);b.disabled=!!o||!u.c||e.subs<u.s||e.cash<u.c||e.drama<u.dc})}
+// ===================== Mobile layer =====================
+const MT={p5e:'play',p5n:'play',p5d:'play',p5f:'play',p5k:'play',p5l:'up',p5u:'up',e4s:'play',e4f:'play',e4u:'up',e4m:'up',e3p:'play',rcp:'play',tpn:'play',hpn:'play',pp:'up',op:'up',dp:'up',kp:'up',qp:'up',emp:'up',fs:'up',fdp:'feed'};
+Object.entries(MT).forEach(([id,t])=>{const el=$('#'+id);if(el)el.dataset.mt=t});
+$('#hdm').closest('.pn').dataset.mt='up';
+const MQ=window.matchMedia?matchMedia('(max-width:760px)'):{matches:false,addEventListener(){}};
+let mTab='play',fNew=0;const row2=$('#top').children[1];
+function setTab(t){mTab=t;document.body.dataset.tab=t;document.querySelectorAll('#mtab button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='feed'){fNew=0;drawFeed()}window.scrollTo(0,0)}
+const RCOL=$('#R');RCOL.insertBefore($('#mtab'),RCOL.firstChild);[$('#hdm').closest('.pn'),...document.querySelectorAll('#L [data-mt=up]')].forEach(p=>RCOL.insertBefore(p,$('#fdp')));
+function mobChk(){const m=MQ.matches;if(!m&&mTab=='play')setTab('up');document.body.classList.toggle('mob',m);if(row2.parentNode!==$('#stb'))$('#stb').appendChild(row2)}
+MQ.addEventListener?MQ.addEventListener('change',mobChk):MQ.addListener&&MQ.addListener(mobChk);
+document.querySelectorAll('#mtab button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$('#tick').onclick=()=>setTab('feed');
+$('#fnew').onclick=()=>{fNew=0;window.scrollTo(0,0);$('#fd').scrollTop=0;drawFeed()};
+const strip=t=>{const d=document.createElement('div');d.innerHTML=t;return d.textContent.replace(/\s+/g,' ').trim()};
+const drawFeed0=drawFeed;
+drawFeed=function(){const mob=document.body.classList.contains('mob');
+ if(mTab=='feed'&&(document.body.classList.contains('mob')?window.scrollY:$('#fd').scrollTop)>60){if(feedDirty){fNew++;feedDirty=0;lastFeedRenderTime=performance.now()}$('#fnew').style.display='block';$('#fnew').textContent=fNew+' new ▴';return}
+ $('#fnew').style.display='none';fNew=0;drawFeed0()};
+// upgrades badge: buyable buttons in the Upgrades tab
+let bdgT=0;function badge(){let n=0;document.querySelectorAll('[data-mt=up]').forEach(p=>{if(p.style.display=='none')return;p.querySelectorAll('button').forEach(b=>{if(b.disabled||b.style.display=='none'||b.id=='u5all'||b.id=='ball'||b.id=='bauto')return;const r=b.closest('.row,li');if(r&&r.style.display=='none')return;n++})});const e=$('#ubdg');e.style.display=n?'':'none';e.textContent=n}
+const TTD=['1.6x Eng, 1.4x Rec, 1.5x Heat','2.2x Eng, 1.7x Rec, 3x Heat. No Draft Hold; 100% Heat gets the alt banned for 20s'];
+[0,1,2].forEach(i=>{const sel=$('#tt'+i);if(!sel)return;const w=document.createElement('div');w.id='ttw'+i;w.innerHTML=`<div class="ttb"><button data-v="1">AAA Trailer Drop</button><button data-v="2">Asset-Flip RPG</button></div><div class="ttd"></div>`;sel.parentNode.appendChild(w);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tt[i]=+b.dataset.v})});
+function ttUI(){[0,1,2].forEach(i=>{const sel=$('#tt'+i),w=$('#ttw'+i);if(!sel||!w)return;const on=sel.style.display!='none';w.style.display=on?'':'none';if(!on)return;const v=S.tt[i]||1;w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v==v));const d=w.querySelector('.ttd');if(d.textContent!=TTD[v-1])d.textContent=TTD[v-1]})}
+const ui0=ui;ui=function(){ui0();ttUI();const n5=$('#n5s');if(n5&&n5.textContent.includes(' | '))n5.textContent=n5.textContent.split(' | ').join('\n');bdgT-=1;if(bdgT<=0){bdgT=30;badge()}};
+
+// polish1: banners tap-to-dismiss, Escalation buttons, Awareness line, Fuel warning
+['ban','ban3','ban4'].forEach(id=>{const el=$('#'+id);if(el)el.onclick=()=>{(window.BNT||(window.BNT={}))[id]=-1;el.style.display='none'}});
+const ESCN=['Measured','Dogpile','Boycott'],ESCD=['1x Clout, no Fuel burn','1.5x Clout, drains 1.5x faster, burns Fuel','2.5x Clout, drains 2.5x faster, burns lots of Fuel'];
+function escBtns(){[0,1,2].forEach(k=>{const sel=$('#f'+k+'s3');if(!sel||$('#esc'+k))return;sel.style.display='none';const w=document.createElement('div');w.id='esc'+k;w.className='escb';
+ w.innerHTML=`<div class="ttb">${ESCN.map((n,j)=>`<button data-v="${j}">${n}</button>`).join('')}</div><div class="ttd"></div>`;sel.parentNode.appendChild(w);
+ w.querySelectorAll('button').forEach(b=>b.onclick=()=>{setSlot(k,3,+b.dataset.v);sel.value=b.dataset.v})})}
+escBtns();const bF0=buildFronts;buildFronts=function(){bF0();escBtns()};
+function polishUI(){if(S.era!==3&&!(typeof E3=='function'&&E3()))return;
+ [0,1,2].forEach(k=>{const w=$('#esc'+k);if(!w)return;const v=S.fr[k].e||0;w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v==v));const d=w.querySelector('.ttd');if(d.textContent!=ESCD[v])d.textContent=ESCD[v]});
+ const a=$('#aw2');if(a){const t=`Awareness from ${nf(S.lf)} Followers: +${Math.round((awm()-1)*100)}% Clout and Fuel`;if(a.textContent!=t)a.textContent=t}
+ const c=$('#cpw');if(c){const nF=nFr(),ok=slVis(3);c.style.display=ok?'':'none';c.style.visibility=ok&&S.fr.slice(0,nF).some(F=>F.e&&F.lastE===0)?'visible':'hidden'}}
+const uiP1=ui;ui=function(){uiP1();polishUI()};
+
+$('#L').appendChild($('#savp'));
+$('#e4sb').querySelectorAll('button').forEach(b=>b.onclick=()=>{const e=E();if(!e||e.stcd>0||e.st==+b.dataset.v)return;e.st=+b.dataset.v;e.stcd=60});
+function stanceUI(){if(S.era!==4||!S.e4)return;{const i=$('#e4id'),u=nfr4()>1?idle4():0,t=`Unassigned legion: <b>${u}%</b> <small style="color:var(--mu)">(not attacking anything; tap +10% on a Front to send it)</small>`;i.style.display=u>0?'':'none';if(u>0&&i.innerHTML!=t)i.innerHTML=t}const e=S.e4,w=$('#e4sb');w.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('on',v==e.st);b.disabled=e.stcd>0&&v!=e.st});
+ const s=ST4[e.st],t=`${s[1]}x damage, ${s[2]}x Drama, ${s[3]>0?'+':''}${s[3]} Ad Risk per minute of video`,d=w.querySelector('.ttd');if(d.textContent!=t)d.textContent=t}
+const uiP2=ui;ui=function(){uiP2();stanceUI()};
+
+const BALL='#ups button,#ms button,#dp button,#kps button,#vcs button,#qms button,#e4ul button';
+function ballList(){return [...document.querySelectorAll(BALL)].filter(b=>!b.disabled&&!(b.id=='v0'&&S.vc>=10)&&b.id!='eg'&&b.id!='qb6'&&b.id!='e4pb'&&b.style.display!='none'&&b.closest('.pn').style.display!='none'&&!(b.closest('li,.row')||b).style.display.includes('none'))}
+function buyAllOld(){let n=0;for(let pass=0;pass<200;pass++){ui();const L=ballList();if(!L.length)break;L.forEach(b=>{if(!b.disabled){b.click();n++}})}ui();return n}
+$('#ball').onclick=ev=>{ev.preventDefault();if(S.era>=5){$('#u5all').onclick();ballUI();return}buyAllOld()};
+// Era 5 uses the same Buy all button beside Hide Maxed (Haydn asked, Dec 10); the old in-panel #u5all is hidden and only does the work
+document.head.insertAdjacentHTML('beforeend','<style>#u5all{display:none!important}</style>');
+function can5(){const e=S.e5;if(!e||e.ly[2])return 0;for(let i=0;i<4;i++){if(i==3&&e.up[3]>=20)continue;if(e.cash-resC5()>=upc5(i))return 1}return 0}
+function ballUI(){const b=$('#ball');if(S.era>=5){const f=!!(S.e5&&S.e5.ly[2]),t=f?'The Farm buys these now':'Buy all affordable';if(b.textContent!=t)b.textContent=t;b.style.display='';b.disabled=!can5();return}if(b.textContent!='Buy all affordable')b.textContent='Buy all affordable';b.style.display='';b.disabled=!ballList().length}
+let ballT=0;const uiP3=ui;ui=function(){uiP3();if(--ballT<=0){ballT=15;ballUI()}};
+
+$('#d5b').querySelectorAll('button').forEach(b=>b.onclick=()=>{const e=X();if(!e||e.ly[2])return;e.sc=+b.dataset.v});
+function scanUI(){if(S.era!==5||!S.e5)return;const e=S.e5,w=$('#d5b');w.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.v==e.sc);b.disabled=!!e.ly[2]});
+ const s=SC5[e.sc],t=s[1]+'x Flags'+(s[2]?', +'+s[2]+' Ad Risk/min':'')+(e.ly[2]?' (the Farm picks the target now)':''),d=w.querySelector('.ttd');if(d.textContent!=t)d.textContent=t;
+ for(let j=0;j<4;j++){const el=$('#n5i'+j);if(el&&el.textContent.includes(' | +'))el.textContent=el.textContent.replace(' | +','\n+').replace(', uses ','\nuses ')}
+ if(document.body.classList.contains('mob')){const n=$('#n5s'),h=$('#hu5').textContent.replace(/^\(|\)$/g,'');if(n&&h&&!n.textContent.includes(h))n.textContent+='\n'+h}}
+const uiP4=ui;ui=function(){uiP4();scanUI()};
+
+let au5n=0,au5t=0;
+function autoUp5(dt){const e=X();if(!e||!e.ly[2])return;for(let k=0;k<50;k++){let b=-1,bc=Infinity;for(let i=0;i<4;i++){if(i==3&&e.up[3]>=20)continue;const c=upc5(i);if(c<bc){bc=c;b=i}}
+ if(b<0||bc>.1*(e.cash-resC5()))break;e.cash-=bc;e.up[b]++;au5n++}
+ au5t+=dt;if(au5n&&au5t>=1800){S.log.push({name:'[FARM] Auto-bought '+au5n+' Pipeline upgrades (Render '+e.up[0]+', Clickbait '+e.up[1]+', Ad Stack '+e.up[2]+', Scrapers '+e.up[3]+')',cost:'',time:fmt(S.tgs)});au5n=0;au5t=0}}
+const stepP=step;step=function(dt){stepP(dt);if(S.era===5)autoUp5(dt)};
+
+// ===================== Feed pass =====================
+VC.push('The research on this channel is insane.','Shared this with my whole Discord.','Can you do one on the studio that made my childhood game? I have a feeling.','Notification squad!','I used to like this studio. Not anymore.','Waiting for the follow-up.');
+VC2.push('Did the editor change? Something feels off.','The new outro is kind of uncanny, no offense.','Why does every thumbnail have the same face?');
+function libsN(k){const g=GN(),s=SNG();LGM=g;let t=libs0(k);
+ t=t.replace('a solo indie dev','the solo dev behind '+g).replace('a mobile gacha studio',s+', the gacha studio behind '+g).replace('an early access studio','the '+g+' early access team').replace('an AA studio',s+' (the AA studio behind '+g+')').replace('a AAA publisher',s+', the AAA publisher behind '+g);
+ const AV={'the art direction looks lifted from other work':['the art direction looks lifted from other work','the character art has that six-finger energy','the backgrounds are suspiciously smooth','the brushwork is too consistent to be human'],
+  'the game appears to be a flipped asset pack':['the game appears to be a flipped asset pack','I have seen that exact tree in three other games','the store screenshots match a marketplace pack','the UI is a fifteen-dollar template'],
+  'the pricing is pure corporate greed':['the pricing is pure corporate greed','the deluxe edition costs more than a week of groceries','there is a battle pass in a single-player game','the preorder bonus is a hat']};
+ const EV={'Please take a moment to think about it.':['Please take a moment to think about it.','Just something to consider.','Do with that what you will.'],
+  'Everyone should pile on this one.':['Everyone should pile on this one.','Quote this and add your receipts.','Make sure their replies hear about it.'],
+  'We need to boycott this game.':['We need to boycott this game.','Refund it if you already bought it.','Do not give them a single wishlist.']};
+ for(const a in AV)if(t.includes(a)){t=t.replace(a,RNG(AV[a]));break}
+ for(const a in EV)if(t.includes(a)){t=t.replace(a,RNG(EV[a]));break}
+ return libsV(t)}
+function closure(nm){S.stat.cl=(S.stat.cl||0)+1;const g=GN(),n=40+Math.random()*900|0;
+ pushFeed(RNG([`<b>Update:</b> ${nm} has announced it is closing. Their final post thanked the ${n} people who bought ${g}.`,`<b>Update:</b> ${nm} has shut down. The team says they are "taking a break from games for a while."`,`<b>Update:</b> ${nm} has gone quiet. Their last post was the ${g} credits list, every name in full.`]),0,'news')}
+const VT0x=s=>{const g=GN();return [...VT0(s),`${g} and the Studio That Hoped You Would Not Look Closely`,`I Played ${g} So You Do Not Have To`,`${s}'s ${g} Trailer: A Frame-by-Frame Investigation`,`What the ${g} Store Page Is Not Telling You`]};
+const VT1x=s=>{const g=GN();return [...VT1(s),`${g} IS AI (100% PROOF)`,`${s} DESTROYED ${g}`,`${g}: they did it AGAIN`,`STOP buying ${g}`]};
+const UNF=['We now upload every Tuesday and Friday. Consistency is how we hold studios accountable.','The Discord is live! Please keep it civil. Studio names go in #targets only.','We have updated our channel values page. You will always know exactly where we stand.','This channel is now supported by sponsors who share our values. Use code TRUTH for 10% off.','We are expanding coverage to AAA live-service games. Nobody is too big to be held accountable.','Officially a partner channel! Nothing changes. We answer to you, not advertisers.',
+ 'New writing workflow means faster uploads. Same research, same voice, same values.','Thumbnails got a glow-up! Our editor has been busy.','New mic! A few of you said the narration sounds different. It is just better audio.','Twice the uploads starting today. The team has grown a lot.','Big changes coming. Thank you for being here from the start.'];
+// recurring thread: a developer posts proof, and the reply gets worse every era
+const DEV=[g=>`Hi all! A few people asked about our process, so here is a timelapse of the ${g} key art, start to finish. Thanks for the kind words.`,
+ g=>`Since some comments asked: here are the layered source files for the ${g} trailer, every brush stroke included.`,
+ g=>`We have posted 40 hours of raw timelapse, our sketchbooks, and a signed statement. ${g} was made by people. Please stop messaging our artists.`,
+ g=>`Our artist painted a new ${g} poster live for six hours to prove it. We are very tired.`,
+ g=>`This is our last attempt: an unedited, notarized recording of the ${g} team at work. We will not be posting again.`];
+const DEVR=[(s,g)=>`Thank you for sharing the timelapse! Lovely to see the process behind ${g}.`,
+ (s,g)=>`Appreciate the files, but a layered PSD is exactly what a generator would export. Just saying.`,
+ (s,g)=>`A timelapse is the first thing an AI company would fake. Nice try, ${s}.`,
+ (s,g)=>`Six hours and the hands still look weird. Watch the frame rate at 2:14:07.`,
+ (s,g)=>`Detector flagged ${s}'s proof video as AI-generated (98% confidence). Video removed.`];
+let fpDev=240+Math.random()*240,fpHist=600;
+function feedTick(dt){if(S.era>=5&&S.e5&&S.e5.over)return;const era=S.era>=5?4:S.era>=4?3:E3()?2:S.era>=2||S.pc>=1?1:0;
+ fpDev-=dt;if(fpDev<=0){fpDev=360+Math.random()*360;const g=GN(),s=SNG();
+  S.feed.unshift({u:s,n:S.posts,tx:DEV[era](g),g:0,l:'dev',gm:g});
+  const r=DEVR[era](s,g);if(era==4)pushFeed(r,0,'news');else if(era==3)pushFeed(r,0,'');else{LGM=g;pushFeed(r,0,era==2?'':undefined)}
+  if(S.feed.length>30)S.feed.length=30;feedDirty=1}
+ if(era>=2&&S.twT>0){fpHist-=dt;if(fpHist<=0){fpHist=600+Math.random()*600;const a=fmt(S.tgs-S.twT);
+  S.feed.unshift({u:'',n:S.posts,tx:RNG([`Last trailer watched: ${a} ago.`,`Last trailer watched: ${a} ago. Posts since: ${nf(S.posts)}.`,`Reminder: you have ${nf(Math.max(1,S.posts/40|0))} trailers in Watch Later. Oldest added ${a} ago.`]),g:0,l:'hist'});if(S.feed.length>30)S.feed.length=30;feedDirty=1}}}
+// Mass Reporting (Era 5 Flags sink)
+const mrc5=()=>Math.floor(5e8*Math.pow(1.4,X().mr||0));
+function buyMR5(auto){const e=X();if(!e||!e.ly[1])return 0;const c=mrc5();if(auto?e.fuel-c<60*dem5():e.fuel<c)return 0;e.fuel-=c;e.mr=(e.mr||0)+1;if(!auto)S.log.push({name:'Mass Reporting Lv '+e.mr,cost:nf(c)+' Flags',time:fmt(S.tgs)});return 1}
+$('#d5mb').onclick=()=>buyMR5(0);
+let mrN=0,mrT=0;
+const stepF=step;step=function(dt){stepF(dt);feedTick(dt);if(S.era===5&&S.e5&&S.e5.ly[2]){const e=S.e5;for(let k=0;k<20;k++){if(mrc5()>.02*e.fuel||!buyMR5(1))break;mrN++}mrT+=dt;if(mrN&&mrT>=1800){S.log.push({name:'[FARM] Mass Reporting x'+mrN+' (Lv '+(e.mr||0)+')',cost:'',time:fmt(S.tgs)});mrN=0;mrT=0}}};
+const uiF=ui;ui=function(){uiF();if(S.era===5&&S.e5){const e=S.e5,w=$('#d5mw');w.style.display=e.ly[1]?'':'none';if(e.ly[1]){$('#d5ml').textContent='Lv '+(e.mr||0)+' (+'+3*(e.mr||0)+'% views)';const t='Buy '+nf(mrc5())+' Flags';const b=$('#d5mb');if(b.textContent!=t)b.textContent=t;b.disabled=e.fuel<mrc5()}}};
+
+
+// ===================== Touch Grass =====================
+let tgArm=0;
+function grassText(){const n=S.tg||0;$('#x5gt').textContent=`Go outside. Start over at Era 1 with +50% to all gains, stacking. Everything else resets. Current bonus: x${tgm().toFixed(1)}${n?' ('+n+' time'+(n>1?'s':'')+')':''}. Next: x${(1+.5*(n+1)).toFixed(1)}.`;$('#x5g').textContent=tgArm?'Really? Tap again to touch grass':'Touch Grass'}
+$('#x5g').onclick=()=>{if(!tgArm){tgArm=1;grassText();setTimeout(()=>{tgArm=0;grassText()},4000);return}
+ const n=(S.tg||0)+1,log=S.log,t=S.tgs,tw=S.tw||0;S=Object.assign(def(),{tg:n,log,tgs:t,tw,hide:S.hide,ab:S.ab,ach:S.ach,stat:S.stat,pb:S.pb,run:{t0:t},tgb:(S.tgb||.5*(S.tg||0))+tgNext(),fv:[0,0,4]});
+ S.log.push({name:'TOUCHED GRASS #'+n+' (Touch Grass bonus now +'+Math.round(100*S.tgb)+'% to all gains)',cost:'',time:fmt(S.tgs)});
+ S.feed=[{u:'you',n:0,tx:RNG(['Took a break. Went outside. Saw some grass. Anyway, just watched a new trailer and honestly it looks lovely.','Back from a long walk. Feeling refreshed. Going to keep it positive this time.','Logged off for a while. I think I needed it. This trailer looks really nice, good luck to the team!']),g:0,gm:GN()}];
+ tgArm=0;$('#x5').style.display='none';resetRates();sync();feedDirty=1;drawFeed();save(1);if(typeof setTab=='function')setTab(document.body.classList.contains('mob')?'play':'up')};
+// Auto toggle for Buy all (Haydn chose, Dec 10): unlocked by the first Touch Grass, Eras 1-4 only
+$('#bauto').onclick=ev=>{ev.preventDefault();S.ab=S.ab?0:1;S.log.push({name:'Auto-buy '+(S.ab?'ON':'OFF'),cost:'',time:fmt(S.tgs)});abUI();if(S.ab)buyAllOld()};
+document.head.insertAdjacentHTML('beforeend','<style>#bauto.on{border-color:var(--ac);color:var(--ac);font-weight:bold}</style>');
+function abUI(){const b=$('#bauto');b.style.display=(S.tg&&S.era<5)?'':'none';b.textContent='Auto: '+(S.ab?'On':'Off');b.classList.toggle('on',!!S.ab)}
+const bUI0=ballUI;ballUI=function(){bUI0();abUI()};
+setInterval(()=>{abUI();if(S.ab&&S.tg&&S.era<5&&!document.hidden&&ballList().length)buyAllOld()},2000);
+function tgTell(tx,st){if(st>2)return tgTellLate(tx,st>=5?2:1);if(!S.tg||Math.random()>.07)return tx;const x=RNG(['...for now.',' Keeping it positive this time.',' Trying something different this time.',' Just going to enjoy this one.',' No notes. Genuinely.',' (Not going to overthink it.)']);return x[0]=='.'?tx.replace(/[.!]$/,'')+x:tx+' '+x.trim()}
+function tgReply(st){if(st>2)return tgLate(st>=5?2:1);if(!S.tg||Math.random()>.05)return;const L=['Enjoy it while it lasts, everyone.',"We've seen this arc before.",'Give it a week.','Screenshotting this one for later.','Bookmarking for when the essays start.','This account used to have a lot more videos.','Wait, is this the same guy?','Oh, the nice era. I remember the nice era.'];if(S.tg>=2)L.push('Day one of the redemption arc. Again.','How many times has he logged off now?','Same ending, I assume.');S.feed.unshift({u:NAMES[Math.random()*NAMES.length|0],n:S.posts,tx:RNG(L),g:0,l:''});if(S.feed.length>30)S.feed.pop()}
+const lo5=logOff5;logOff5=function(){lo5();tgArm=0;grassText()};
+
+// ===================== Feed pass 2 =====================
+document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:761px){body:not(.mob) #fd{max-height:calc(100vh - 190px);min-height:240px;overflow-y:auto;overscroll-behavior:contain}body:not(.mob)[data-tab=feed] .pn:has(#hdm){display:none!important}}</style>');
+// desktop: the whole right column (tabs + panels) stays in view while the left column scrolls (Haydn, Dec 10)
+document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:761px){body:not(.mob) #R{position:sticky;align-self:start;top:var(--rt,70px);max-height:calc(100vh - var(--rt,70px) - 8px);overflow-y:auto;overscroll-behavior:contain}body:not(.mob) #R #mtab{top:0}body:not(.mob) #fd{max-height:calc(100vh - var(--rt,70px) - 110px)}}</style>');
+function rTop(){const t=$('#top'),st=getComputedStyle(t).position;document.documentElement.style.setProperty('--rt',(st=='static'?8:t.offsetHeight+8)+'px')}
+rTop();addEventListener('resize',rTop);setInterval(rTop,3000);
+$('#fd').addEventListener('scroll',()=>{if($('#fd').scrollTop<=60&&fNew)drawFeed()},{passive:true});
+setInterval(()=>{const t=$('#tick');if(t&&S.feed[0]){const x='▸ '+strip(S.feed[0].tx.replace(/<br\s*\/?>/gi,' · '));if(t.textContent!=x)t.textContent=x}},7000);
+const PV={'As a community leader':['As a community leader','Speaking for a lot of people here','On behalf of everyone who has messaged me about this','Someone has to say it, so I will','I did not want to post this, but'],
+ 'As a consumer advocate':['As a consumer advocate','Before anyone preorders','PSA for anyone with a wishlist','Consumer warning','Protect your wallets'],
+ 'As a community crusader':['As a community crusader','I will not be quiet about this','Once again it falls to me','Not staying silent on this one','I am tired, but here we go'],
+ 'As a longtime forum member':['As a longtime forum member','Been on this forum a long time','Long-time lurker here','Not usually one to post']};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function libsV(t){const m=t.match(/^(.*?), I have to point out that (.*?) is in trouble because (.*?)\. ([\s\S]*)$/);if(!m)return tgTellLate(t,3);
+ let [,P,T,A,E]=m;P=RNG(PV[P]||[P]);
+ const as=/^As /.test(P),j=x=>as?P+', '+(/^I /.test(x)?x:x[0].toLowerCase()+x.slice(1)):P+'. '+x;
+ const f=RNG([()=>`${P}, I have to point out that ${T} is in trouble because ${A}.`,()=>`${P}: ${T} again. This time ${A}.`,()=>j(`I looked into ${T}, and ${A}.`),()=>as?`${P}, I have to flag ${T}: ${A}.`:`${P}. ${cap(T)}? ${cap(A)}.`,()=>j(`Quick thread on ${T}: ${A}.`),()=>j(`I am not saying ${T} is finished, but ${A}.`),()=>j(`Nobody is talking about how, with ${T}, ${A}.`)]);
+ return tgTellLate(f()+' '+E,3)}
+// replay tells for the louder stages: k 1 = Era 1 nitpicks, 2 = Era 2 threads, 3 = Era 3, 4 = Era 4, 5 = Era 5
+const TGS={1:[' (Said I would stay positive this time. I am trying.)',' Old habits, I guess.',' Anyway. Not doing this again.'],
+ 2:[' Not that anyone remembers my last account.',' (Posting from the new alt. Do not ask about the old one.)',' Some of you will recognize this format.'],
+ 3:[' I have a lot of practice at this.',' Some of you were here the last time.',' This is the last callout I post. Probably.']};
+const TGR={1:['There it is.','Took longer than last time.','Called it. Pay up.','Ah, the nitpicking phase.','Same guy, same Well Actually.'],
+ 2:['Same thread as last cycle, different game.','He is copy-pasting his old posts now.','I have seen this exact rant before. Word for word.','New alt, same energy.'],
+ 3:['Did he not get banned for this exact thread once?','Third studio this week. Same paragraph.','Remember when he just said nice things about trailers?','Every cycle he gets here faster.'],
+ 4:['You uploaded this exact video last time.','Your old channel had better thumbnails.','Wait, did you not already do this one?','Here for the arc. Again.','The essay is the same length as last time. I checked.'],
+ 5:['He went outside and came back worse.','This channel has been reuploaded more times than the trailer.','Is anyone actually watching this, or is it just us?','I think this is the same video.']};
+const TGR2=['Day one of the redemption arc. Again.','How many times has he logged off now?','Same ending, I assume.','At this point the grass should file a complaint.'];
+function tgTellLate(tx,k){if(!S.tg||!TGS[k]||Math.random()>.05)return tx;return tx+RNG(TGS[k])}
+function tgLate(k){if(!S.tg||Math.random()>.04)return;const L=TGR[k].slice();if(S.tg>=2)L.push(...TGR2);S.feed.unshift({u:NAMES[Math.random()*NAMES.length|0],n:S.posts,tx:RNG(L),g:0,l:''});if(S.feed.length>30)S.feed.pop();feedDirty=1}
+const pfG=pushFeed;pushFeed=function(tx,g,l){pfG(tx,g,l);if(l=='Clout')tgLate(3);else if(l=='Ad Revenue')tgLate(S.era>=5?5:4)};
+
+// ===================== Achievements =====================
+const TN=['','Bronze','Silver','Gold'];
+const cEra=()=>S.era>=5?5:S.era==4?4:S.era==3?3:S.m[10]?2:1;
+const runT=()=>S.tgs-(S.run.t0||0);
+// t: tier thresholds (value function v), or a single test f. h: hidden until earned
+const ACH=[
+ {id:'os1',n:'Just One More Thread',d:'Engagement earned in a single Era 2 run (between prestiges) before buying the Echo Chamber',t:[5e5,5e6,5e7],u:'Engagement'},
+ {id:'os2',n:'Echo Chamber Pending',d:'Total Followers before buying the Echo Chamber',t:[100,750,3000],u:'Followers'},
+ {id:'os3',n:'Pillar of the Community',d:'Followers before leaving Era 3',t:[2e4,4e4,1e5],u:'Followers'},
+ {id:'os4',n:'Content Pipeline Pending',d:'Subscribers before leaving Era 4',t:[25e6,1e8,1e9],u:'Subscribers'},
+ {id:'os5',n:'Never Logging Off',d:'Audience in a single Era 5',t:[1e13,1e15,1e17],u:'Audience'},
+ {id:'sp',n:'Speedrun',d:'Bring the Engagement Farm online this soon after starting a run',t:[8*3600,5*3600,3*3600],u:'time',lo:1},
+ {id:'tg',n:'Lawn Care',d:'Touch Grass',t:[1,3,5],u:'times'},
+ {id:'c1',n:'Purist',d:'Reach Era 3 without ever posting on an Asset-Flip thread'},
+ {id:'c2',n:'Clean Record',d:'Reach Era 3 without an alt getting banned'},
+ {id:'c3',n:'Measured Response',d:'Finish Era 3 using only the Measured escalation'},
+ {id:'c4',n:'Unwavering',d:'Finish Era 4 without changing your channel stance'},
+ {id:'c5',n:'Hands Off',d:'Finish Era 1, 2, 3 or 4 with Auto on and no manual upgrade buys'},
+ {id:'j1',n:'Watch Later',d:'Make 1,000 posts since the last trailer you actually watched',h:1},
+ {id:'j2',n:'Closure',d:'10 studios announce they are shutting down',h:1},
+ {id:'j3',n:'Receipts',d:'Expose 50 studios',h:1},
+ {id:'j4',n:'Demonetized',d:'Hit 100% Ad Risk',h:1},
+ {id:'j5',n:'Wellness Check',d:'Come back after more than 8 hours away',h:1},
+ {id:'j6',n:'Same Thread, Different Game',d:'See the developer post proof in all five eras',h:1}];
+const ACHMAX=ACH.reduce((a,x)=>a+(x.t?3:1),0);
+function achN(){if(!S||!S.ach)return 0;let n=0;for(const k in S.ach)n+=S.ach[k];return n}
+function award(id,tier){tier=tier||1;if((S.ach[id]||0)>=tier)return;const a=ACH.find(x=>x.id==id);S.ach[id]=tier;
+ const nm=a.n+(a.t?' ('+TN[tier]+')':'');S.log.push({name:'[ACHIEVEMENT] '+nm,cost:'',time:fmt(S.tgs)});achToast(nm);achDirty=1}
+function achToast(nm){const t=$('#achT');t.innerHTML='<b>Achievement</b><br>'+nm+'<br><small>+2% all gains</small>';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4500)}
+function tiers(id,v){const a=ACH.find(x=>x.id==id);let k=0;a.t.forEach((x,i)=>{if(a.lo?v<=x:v>=x)k=i+1});if(k)award(id,k)}
+let lastEra=0,achDirty=1;
+function achCheck(){if(!S||!S.ach)return;const R=S.run,st=S.stat,e=cEra();
+ if(S.tg&&!S.tgb)S.tgb=.5*S.tg;if(S.tg&&S.fv[2]<4){const c=[6,12,20,32];let r=0;for(let i=0;i<S.fv[2];i++)r+=c[i];S.fol+=r;S.fv[2]=4}if(e==5&&S.e5)R.pk=Math.max(R.pk||0,S.e5.aud);
+ // overstay
+ if(e==2)tiers('os1',S.tot);if(e==2)tiers('os2',S.lf);if(e==3)tiers('os3',S.lf);if(e==4&&S.e4)tiers('os4',S.e4.subs);if(e==5&&S.e5)tiers('os5',S.e5.aud);
+ if(S.tg)tiers('tg',S.tg);
+ // per-run challenge tracking
+ if(e==2&&S.tt&&S.tt.includes(2))R.af=1;
+ if(e<=2&&S.tabs.some(T=>T.ban>0))R.bn=1;
+ if(e==3&&slVis(3)&&S.fr.some(F=>F.e>0))R.es=1;
+ if(e==4&&S.e4&&U4('Editorial Stance')){if(R.s0===undefined)R.s0=S.e4.st;else if(S.e4.st!=R.s0)R.sc=1}
+ if(S.tw!==R.tw){R.tw=S.tw;R.pw=S.posts}if(S.posts-(R.pw||0)>=1000)award('j1');
+ if((st.cl||0)>=10)award('j2');if((st.ex||0)>=50)award('j3');if(st.wc)award('j5');
+ if((S.e4&&(S.e4.demon||S.e4.risk>=100))||(S.e5&&(S.e5.demon||S.e5.risk>=100)))award('j4');
+ if(S.feed[0]&&S.feed[0].l=='dev'){st.dv=(st.dv||0)|(1<<e);if((st.dv&62)==62)award('j6')}
+ // era transitions: personal bests and end-of-era challenges
+ if(lastEra&&e>lastEra){for(let x=lastEra;x<e;x++){
+   if(x<=4&&S.ab&&!(R.man||{})[x])award('c5');
+   if(x==2){if(!R.af)award('c1');if(!R.bn)award('c2')}
+   if(x==3&&!R.es)award('c3');if(x==4&&!R.sc)award('c4')}
+  R.at=R.at||{};const k='e'+e;if(R.at[k]===undefined){R.at[k]=runT();if(!(S.pb[k]<=R.at[k]))S.pb[k]=R.at[k]}achDirty=1}
+ lastEra=e;
+ if(e==5&&S.e5&&S.e5.ly[2]){R.at=R.at||{};if(R.at.f===undefined){R.at.f=runT();if(!(S.pb.f<=R.at.f))S.pb.f=R.at.f;tiers('sp',R.at.f);achDirty=1}}}
+// manual upgrade taps (Auto and Buy-all clicks from code are not trusted events)
+document.addEventListener('click',ev=>{if(!ev.isTrusted||!S.run)return;const b=ev.target.closest&&ev.target.closest('button');if(!b||b.disabled)return;if(b.id=='ball'||b.matches(BALL)){S.run.man=S.run.man||{};S.run.man[cEra()]=1}},true);
+function achUI(){if(!achDirty)return;const p=$('#achp');if(!p||p.offsetParent===null)return;achDirty=0;const n=achN();
+ $('#ach3').textContent=`Achievements ${n}/${ACHMAX} · +${2*n}% all gains`;
+ const R=S.run.at||{},P=S.pb,row=(l,k)=>`<div class="row"><div class="rl">${l}</div><small>${R[k]!==undefined?fmt(R[k]):'-'} / best ${P[k]!==undefined?fmt(P[k]):'-'}</small></div>`;
+ $('#achb').innerHTML=ACH.map(a=>{const g=S.ach[a.id]||0,hid=a.h&&!g;
+  const tt=a.t?' <small>'+[1,2,3].map(i=>i<=g?'●':'○').join('')+'</small>':(g?' ✔':'');
+  const tx=a.t?`${a.d}: ${a.t.map((x,i)=>(i<g?'<s>':'')+(a.u=='time'?(x/3600)+'h':nf(x))+(i<g?'</s>':'')).join(' / ')}${a.u=='time'?'':' '+a.u}`:a.d;
+  return `<div class="row" style="${g?'':'opacity:.75'}"><div class="rl"><b>${hid?'???':a.n}</b>${tt}<br><small>${hid?'Hidden':tx}</small></div></div>`}).join('')+
+  `<div style="margin-top:8px"><b>Run times</b> <small>(this run / best)</small></div>`+row('Era 2','e2')+row('Era 3','e3')+row('Era 4','e4')+row('Era 5','e5')+row('Engagement Farm','f')}
+document.body.insertAdjacentHTML('beforeend','<div id="achT" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;background:var(--pn);border:2px solid var(--ac);padding:8px 14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25);min-width:220px"></div>');
+// desktop: Achievements is a third right-column tab; phone: it sits in the Log tab
+$('#R').appendChild($('#achp'));
+document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:761px){body:not([data-tab=ach]) #achp{display:none!important}body[data-tab=ach] #achp{display:block!important}body[data-tab=ach] .pn:has(#hdm){display:none!important}}</style>');
+// Reset = brand-new player: achievements, bests and Touch Grass go too (def() already clears them); redraw and save the blank state
+$('#rs').addEventListener('click',()=>{if($('#rs').textContent=='Reset'&&!arm){lastEra=0;achDirty=1;$('#achT').style.display='none';save(1);if(typeof cloudFast=='function')cloudFast();achUI()}});
+// Era 5 +1 channel buttons always sit on the right, with or without the Format controls (Haydn, Dec 10)
+document.head.insertAdjacentHTML('beforeend','<style>body:not(.mob) #n5l .r{display:flex;align-items:center;gap:6px}body:not(.mob) #n5l .r>button{margin-left:auto}</style>');
+// Touch Grass bonus scales with how far this run pushed Era 5 (Haydn chose, Dec 10): +50% base, +10% per 10x of peak audience past 1B
+function tgNext(){const pk=Math.max((S.run&&S.run.pk)||0,S.e5?S.e5.aud:0);return .5+.1*Math.max(0,Math.log10(pk/1e9))}
+function grassText(){const now=S.tgb||.5*(S.tg||0),nx=tgNext(),pk=Math.max((S.run&&S.run.pk)||0,S.e5?S.e5.aud:0);
+ $('#x5gt').textContent=`Go outside. Start over at Era 1; everything else resets. Your permanent bonus to all gains goes from +${Math.round(100*now)}% to +${Math.round(100*(now+nx))}% (+50% base, +${Math.round(100*(nx-.5))}% for a peak audience of ${nf(pk)}). Stay longer for a bigger bonus.`;$('#x5g').textContent=tgArm?'Really? Tap again to touch grass':'Touch Grass (+'+Math.round(100*nx)+'%)'}
+// After the first Touch Grass, the next one needs a new best peak audience (Haydn chose, Dec 10): replays push past the Farm instead of the layers getting harder
+function tgPk(){return Math.max((S.run&&S.run.pk)||0,S.e5?S.e5.aud:0)}
+function tgLock(){return !!(S.tg&&S.pb&&S.pb.pk&&tgPk()<=S.pb.pk)}
+const grassTextPk=grassText;grassText=function(){grassTextPk();const g=$('#x5g');if(tgLock()){g.disabled=true;g.textContent='Touch Grass (needs a new peak)';$('#x5gt').textContent=`Not yet. Your best peak audience is ${nf(S.pb.pk)}; this run has reached ${nf(tgPk())}. Beat it, then go outside. Your bonus is +${Math.round(100*(S.tgb||.5*(S.tg||0)))}% for now.`}else g.disabled=false};
+{const old=$('#x5g').onclick;$('#x5g').onclick=()=>{if(tgLock()){grassText();return}if(tgArm&&S.pb)S.pb.pk=Math.max(S.pb.pk||0,tgPk());old()}}
+setInterval(()=>{if($('#x5').style.display!='none')grassText()},1000);
+// After a Touch Grass, Forum Automation Suite comes fully owned and its shop row is hidden (Haydn, Dec 10): no wasted Followers on replays
+const uiFA=ui;ui=function(){uiFA();const r=$('#zw2');if(r){const d=S.tg?'none':'';if(S.tg||!S.hide)r.style.display=d}};
+$('#achT').onclick=()=>$('#achT').style.display='none';
+setInterval(()=>{achCheck();achUI()},1000);
+
+// Era names (Haydn, Dec 10): header shows "Era N · Name"
+const uiL5=ui;ui=function(){uiL5();if(S.era===5&&S.e5){const p=$('#p5l');if(p)p.style.display=[...document.querySelectorAll('#l5l>li')].some(r=>r.style.display!='none')?'':'none'}};
+const ERAN=['','Constructive Feedback','Doing the Research','The Callout','The Video Essay','The Content Machine'];
+const uiEN=ui;ui=function(){uiEN();const el=$('#era'),m=/^Era (\d)$/.exec(el.textContent);if(m)el.textContent='Era '+m[1]+': '+ERAN[+m[1]]};
+
+// ===================== Settings =====================
+window.OPT={th:'auto',nf:0,cf:1,to:1};
+try{const o=JSON.parse(localStorage.getItem('slopwatch_opts')||'null');if(o)Object.assign(OPT,o)}catch(e){}
+if(S.opt)Object.assign(OPT,S.opt);
+function optApply(){const r=document.documentElement;if(OPT.th=='auto')delete r.dataset.theme;else r.dataset.theme=OPT.th;
+ [['o_th','th'],['o_nf','nf'],['o_cf','cf'],['o_to','to']].forEach(([id,k])=>$('#'+id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(OPT[k]))));
+ try{localStorage.setItem('slopwatch_opts',JSON.stringify(OPT))}catch(e){}S.opt=OPT;if(typeof achDirty!='undefined')achDirty=1}
+[['o_th','th',0],['o_nf','nf',1],['o_cf','cf',1],['o_to','to',1]].forEach(([id,k,num])=>$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{OPT[k]=num?+b.dataset.v:b.dataset.v;optApply()}));
+optApply();
+// a reset, Prestige or Touch Grass rebuilds S from def(): re-attach; a cloud save that brings its own options wins
+setInterval(()=>{if(!S.opt)S.opt=OPT;else if(S.opt!==OPT){Object.assign(OPT,S.opt);optApply()}},1000);
+{const o=$('#x5g').onclick;$('#x5g').onclick=()=>{if(!OPT.cf&&!tgArm)tgArm=1;o()}}
+{const o=$('#pr').onclick;$('#pr').onclick=()=>{if(!OPT.cf)arm2=1;o()}}
+{const o=achToast;achToast=function(n){if(OPT.to)o(n)}}
+// Music: there is none. The button says so (Haydn, Dec 10)
+document.body.insertAdjacentHTML('beforeend','<div id="mup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:26;padding:20px"><div class="pn" style="max-width:380px;margin:18vh auto"><h3>Music</h3><div class="pb"><div id="mut" style="font-size:13px;line-height:1.5"></div><div style="margin-top:12px;text-align:center"><button id="muok" style="font-weight:bold;padding:6px 18px">Okay</button></div></div></div></div>');
+const MUT=['','Open your music app of choice and put on something you would recommend to a friend.','Open your music app of choice. Maybe check who actually made the playlist first.','Open your music app of choice and let your algorithm take you away.','Open your music app of choice. Your AI DJ already knows what you want to hear.','Open your music app of choice. It picked this game for you, too.'];
+$('#o_mu').onclick=()=>{$('#mut').textContent=MUT[cEra()]||MUT[3];$('#mup').style.display='block'};
+$('#muok').onclick=$('#mup').onclick=e=>{if(e.target.id=='muok'||e.target.id=='mup')$('#mup').style.display='none'};
+// desktop: Settings is the 4th right-column tab
+['#logp','#abp','#savp'].forEach(id=>$('#R').appendChild($(id)));
+if(row2.parentNode!==$('#stb'))$('#stb').appendChild(row2);
+if(typeof rTop=='function')rTop();
+document.head.insertAdjacentHTML('beforeend','<style>#mtab .ml{display:none}body.mob #mtab .ml{display:inline}body.mob #mtab .dl{display:none}#logb .row{align-items:center;gap:8px;flex-wrap:wrap}#logb .ttb{margin:0}#logb .ttb button{flex:0 0 auto;min-width:64px}body.mob:not([data-tab=up]) label.pn:has(#ball){display:none!important}#stb .tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}@media(min-width:761px){body:not([data-tab=log]) #logp,body:not([data-tab=log]) #abp,body:not([data-tab=log]) #savp{display:none!important}body[data-tab=log] #logp,body[data-tab=log] #abp,body[data-tab=log] #savp{display:block!important}body[data-tab=log] .pn:has(#hdm){display:none!important}}</style>');
+const uiP5=ui;ui=function(){uiP5();if(S.era===5&&S.e5){const f=!!S.e5.ly[2],b=$('#u5all'),t=f?'The Farm buys these now':'Buy all affordable';if(b.textContent!=t)b.textContent=t;b.disabled=f}};
+// welcome-back card after offline catch-up
+const resSnap=()=>[...$('#top').children[0].querySelectorAll('.s')].filter(s=>s.style.display!='none').map(s=>s.textContent.replace(/\s+/g,' ').trim());
+const catchUp0=catchUp;
+catchUp=function(ms){const s=Math.min(ms/1000,OFFCAP);if(s<60){catchUp0(ms);return}ui0();const a=resSnap();catchUp0(ms);ui0();const b=resSnap();
+ $('#wbb').innerHTML=`<div class="row"><div class="rl">Time away</div><b>${fmt(s)}${ms/1000>OFFCAP?' (capped at 8h)':''}</b></div>`+b.map((x,i)=>`<div class="row"><div class="rl"><small>Before: ${a[i]||'-'}</small><br>${x}</div></div>`).join('');$('#wb').style.display='block'};
+$('#wbok').onclick=()=>{$('#wb').style.display='none';badge();if(+$('#ubdg').textContent>0)setTab('up')};
+$('#svx').onclick=()=>{S.sv=Date.now();const c='SW1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#svt').value=c;$('#svt').select();try{navigator.clipboard.writeText(c).then(()=>$('#svm').textContent='Copied. Paste it somewhere safe, like Notes.',()=>$('#svm').textContent='Select the code above and copy it.')}catch(e){$('#svm').textContent='Select the code above and copy it.'}};
+$('#svi').onclick=()=>{try{const t=$('#svt').value.trim().replace(/^SW1:/,'');const raw=decodeURIComponent(escape(atob(t)));JSON.parse(raw);load(raw);sync();S.feed=S.feed||[];feedDirty=1;const away=S.sv?Date.now()-S.sv:0;save(1);if(away>2000)catchUp(away);$('#svm').textContent='Save loaded.';setTab(MQ.matches?'play':'up')}catch(e){$('#svm').textContent='That code did not load. Check it was copied in full.'}};
+setTab(MQ.matches?'play':'up');mobChk();
+load();sync();if(S.sv)catchUp(Date.now()-S.sv);wall=Date.now();snap={e:S.gain,h:hs()};drawFeed();requestAnimationFrame(loop);
+</script></body></html>
